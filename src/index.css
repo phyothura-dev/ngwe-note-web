@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", "Noto Sans Myanmar", "Myanmar Text", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", "Noto Sans Myanmar", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Warm Editorial Palette (Option A: Warm Paper + Deep Teal) */
+  --color-paper: #fff9f7;
+  --color-card: #fffdfc;
+  --color-muted-surface: #faf6f4;
+  --color-blush: #fdecec;
+  --color-ink: #2b2024;
+  --color-muted: #716164;
+  --color-line: #ecdeda;
+  --color-teal: #25867d;
+  --color-teal-hover: #1d6b64;
+  --color-crimson: #a63d40;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-paper: #161213;
+  --color-card: #1f191b;
+  --color-muted-surface: #261f22;
+  --color-blush: #2e1d20;
+  --color-ink: #f5ece9;
+  --color-muted: #b0a2a5;
+  --color-line: #33292c;
+}
+
+@layer utilities {
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-serif-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.025em;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(214 198 194 / 0.9) transparent;
+  }
+
+  .dark .scrollbar-thin {
+    scrollbar-color: rgb(68 55 59 / 0.9) transparent;
+  }
+}
+
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

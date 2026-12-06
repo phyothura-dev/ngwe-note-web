@@ -1,0 +1,379 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (matches Firebase Auth UID)
+    // Fields:
+    //   - fullName: string (required, 1..100 chars)
+    //   - email: string (optional, 0..254 chars, empty or valid email)
+    //   - photoURL: string (optional, 0..500 chars, empty or http(s) URL)
+    //   - currency: string (optional, 1..10 chars)
+    //   - monthlyIncomeGoal: number | null (optional, > 0 if number)
+    //   - exchangeRates: map (optional, <= 20 entries)
+    //   - telegramChatId: string (server-managed only, immutable by client)
+    //   - telegramUsername: string | null (server-managed only, immutable by client)
+    //
+    // Subcollection: users/{userId}/categories/{catId}
+    //   - name: string (required, 1..50 chars)
+    //   - type: string (required, 'income' | 'expense')
+    //
+    // Subcollection: users/{userId}/wallets/{walletId}
+    //   - type: string (required, supported WalletType enum)
+    //   - initialBalance: number (required, >= 0)
+    //   - name: string (optional, 0..100 chars)
+    //   - createdAt: string (optional on legacy/immutable if set, 1..100 chars)
+    //
+    // Subcollection: users/{userId}/incomes/{incomeId}
+    // Subcollection: users/{userId}/expenses/{expenseId}
+    //   - title: string (required, 1..100 chars)
+    //   - amount: number (required, > 0)
+    //   - category: string (required, 1..50 chars)
+    //   - date: string (required, 1..30 chars)
+    //   - walletId: string (optional, 0..100 chars)
+    //   - note: string (optional, 0..500 chars)
+    //   - createdAt: string (required on create, immutable on update, 1..100 chars)
+    //
+    // Subcollection: users/{userId}/transfers/{transferId}
+    //   - fromWalletId: string (required, 1..100 chars)
+    //   - toWalletId: string (required, 1..100 chars, != fromWalletId)
+    //   - amount: number (required, > 0)
+    //   - date: string (required, 1..30 chars)
+    //   - createdAt: string (required on create, immutable on update, 1..100 chars)
+    //
+    // Subcollection: users/{userId}/loans/{loanId}
+    //   - personName: string (required, 1..100 chars)
+    //   - type: string (required, 'lent' | 'borrowed')
+    //   - amount: number (required, > 0)
+    //   - paidAmount: number (required, >= 0)
+    //   - remainingAmount: number (required, >= 0)
+    //   - status: string (required, 'pending' | 'partial' | 'completed')
+    //   - startDate: string (required, 1..30 chars)
+    //   - dueDate: string (optional, 0..30 chars)
+    //   - walletId: string (required, 1..100 chars)
+    //   - note: string (optional, 0..500 chars)
+    //   - repayments: list (required, <= 200 items)
+    //   - createdAt: string (required on create, immutable on update, 1..100 chars)
+    //
+    // Subcollection: users/{userId}/budgets/{budgetId}
+    //   - category: string (required, 1..50 chars)
+    //   - monthlyLimit: number (required, > 0)
+    //   - createdAt: string (required on create, immutable on update, 1..100 chars)
+    //
+    // Subcollection: users/{userId}/recurring/{recurringId}
+    //   - type: string (required, 'income' | 'expense')
+    //   - title: string (required, 1..100 chars)
+    //   - amount: number (required, > 0)
+    //   - category: string (required, 1..50 chars)
+    //   - walletId: string (required, 0..100 chars)
+    //   - frequency: string (required, 'weekly' | 'monthly' | 'yearly')
+    //   - nextDueDate: string (required, 1..30 chars)
+    //   - isActive: bool (required)
+    //   - note: string (optional, 0..500 chars)
+    //   - createdAt: string (required on create, immutable on update, 1..100 chars)
+    //
+    // Subcollection: users/{userId}/savingsGoals/{goalId}
+    //   - title: string (required, 1..100 chars)
+    //   - targetAmount: number (required, > 0)
+    //   - currentAmount: number (required, >= 0)
+    //   - targetDate: string (optional, 0..30 chars)
+    //   - walletId: string (optional, 0..100 chars)
+    //   - note: string (optional, 0..500 chars)
+    //   - createdAt: string (required on create, immutable on update, 1..100 chars)
+    //
+    // Server-Only Collections (Admin SDK only):
+    //   - telegramUsers/{docId}
+    //   - telegramLinkCodes/{docId}
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || validString(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isCreatedAtImmutable() {
+      return !('createdAt' in resource.data) ||
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(data, ['fullName'])
+        && validString(data.fullName, 1, 100)
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254 && (data.email == '' || isValidEmail(data.email))))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500 && (data.photoURL == '' || isValidUrl(data.photoURL))))
+        && (!('currency' in data) || validString(data.currency, 1, 10))
+        && (!('monthlyIncomeGoal' in data) || data.monthlyIncomeGoal == null || (data.monthlyIncomeGoal is number && data.monthlyIncomeGoal > 0))
+        && (!('exchangeRates' in data) || (data.exchangeRates is map && data.exchangeRates.keys().size() <= 20));
+    }
+
+    function isValidCategory(data) {
+      return hasOnlyAllowedFields(data, ['name', 'type'])
+        && hasRequiredFields(data, ['name', 'type'])
+        && validString(data.name, 1, 50)
+        && data.type in ['income', 'expense'];
+    }
+
+    function isValidWallet(data) {
+      return hasOnlyAllowedFields(data, ['type', 'initialBalance', 'name', 'createdAt'])
+        && hasRequiredFields(data, ['type', 'initialBalance'])
+        && data.type in [
+          'cash', 'kbz_pay', 'wave_pay', 'aya_pay', 'cb_pay', 'uab_pay',
+          'kbz_bank', 'aya_bank', 'cb_bank', 'uab_bank', 'yoma_bank',
+          'mab_bank', 'a_bank', 'mcb_bank', 'custom'
+        ]
+        && data.initialBalance is number
+        && data.initialBalance >= 0
+        && isValidOptionalString(data, 'name', 0, 100)
+        && isValidOptionalString(data, 'createdAt', 1, 100);
+    }
+
+    function isValidTransaction(data) {
+      return hasOnlyAllowedFields(data, ['title', 'amount', 'category', 'date', 'walletId', 'note', 'createdAt'])
+        && hasRequiredFields(data, ['title', 'amount', 'category', 'date', 'createdAt'])
+        && validString(data.title, 1, 100)
+        && data.amount is number
+        && data.amount > 0
+        && validString(data.category, 1, 50)
+        && validString(data.date, 1, 30)
+        && isValidOptionalString(data, 'walletId', 0, 100)
+        && isValidOptionalString(data, 'note', 0, 500)
+        && validString(data.createdAt, 1, 100);
+    }
+
+    function isValidTransfer(data) {
+      return hasOnlyAllowedFields(data, ['fromWalletId', 'toWalletId', 'amount', 'date', 'createdAt'])
+        && hasRequiredFields(data, ['fromWalletId', 'toWalletId', 'amount', 'date', 'createdAt'])
+        && validString(data.fromWalletId, 1, 100)
+        && validString(data.toWalletId, 1, 100)
+        && data.fromWalletId != data.toWalletId
+        && data.amount is number
+        && data.amount > 0
+        && validString(data.date, 1, 30)
+        && validString(data.createdAt, 1, 100);
+    }
+
+    function isValidLoan(data) {
+      return hasOnlyAllowedFields(data, [
+          'personName', 'type', 'amount', 'paidAmount', 'remainingAmount',
+          'status', 'startDate', 'dueDate', 'walletId', 'note', 'repayments', 'createdAt'
+        ])
+        && hasRequiredFields(data, [
+          'personName', 'type', 'amount', 'paidAmount', 'remainingAmount',
+          'status', 'startDate', 'walletId', 'repayments', 'createdAt'
+        ])
+        && validString(data.personName, 1, 100)
+        && data.type in ['lent', 'borrowed']
+        && data.amount is number
+        && data.amount > 0
+        && data.paidAmount is number
+        && data.paidAmount >= 0
+        && data.remainingAmount is number
+        && data.remainingAmount >= 0
+        && data.status in ['pending', 'partial', 'completed']
+        && validString(data.startDate, 1, 30)
+        && isValidOptionalString(data, 'dueDate', 0, 30)
+        && validString(data.walletId, 1, 100)
+        && isValidOptionalString(data, 'note', 0, 500)
+        && data.repayments is list
+        && data.repayments.size() <= 200
+        && validString(data.createdAt, 1, 100);
+    }
+
+    function isValidBudget(data) {
+      return hasOnlyAllowedFields(data, ['category', 'monthlyLimit', 'createdAt'])
+        && hasRequiredFields(data, ['category', 'monthlyLimit', 'createdAt'])
+        && validString(data.category, 1, 50)
+        && data.monthlyLimit is number
+        && data.monthlyLimit > 0
+        && validString(data.createdAt, 1, 100);
+    }
+
+    function isValidRecurring(data) {
+      return hasOnlyAllowedFields(data, [
+          'type', 'title', 'amount', 'category', 'walletId',
+          'frequency', 'nextDueDate', 'isActive', 'note', 'createdAt'
+        ])
+        && hasRequiredFields(data, [
+          'type', 'title', 'amount', 'category', 'walletId',
+          'frequency', 'nextDueDate', 'isActive', 'createdAt'
+        ])
+        && data.type in ['income', 'expense']
+        && validString(data.title, 1, 100)
+        && data.amount is number
+        && data.amount > 0
+        && validString(data.category, 1, 50)
+        && validString(data.walletId, 0, 100)
+        && data.frequency in ['weekly', 'monthly', 'yearly']
+        && validString(data.nextDueDate, 1, 30)
+        && data.isActive is bool
+        && isValidOptionalString(data, 'note', 0, 500)
+        && validString(data.createdAt, 1, 100);
+    }
+
+    function isValidSavingsGoal(data) {
+      return hasOnlyAllowedFields(data, [
+          'title', 'targetAmount', 'currentAmount', 'targetDate', 'walletId', 'note', 'createdAt'
+        ])
+        && hasRequiredFields(data, ['title', 'targetAmount', 'currentAmount', 'createdAt'])
+        && validString(data.title, 1, 100)
+        && data.targetAmount is number
+        && data.targetAmount > 0
+        && data.currentAmount is number
+        && data.currentAmount >= 0
+        && isValidOptionalString(data, 'targetDate', 0, 30)
+        && isValidOptionalString(data, 'walletId', 0, 100)
+        && isValidOptionalString(data, 'note', 0, 500)
+        && validString(data.createdAt, 1, 100);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Server-only collections (accessed exclusively via Firebase Admin SDK)
+    match /telegramUsers/{docId} {
+      allow read, write: if false;
+    }
+
+    match /telegramLinkCodes/{docId} {
+      allow read, write: if false;
+    }
+
+    // User profile & private subcollections
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && hasOnlyAllowedFields(request.resource.data, [
+          'fullName', 'email', 'photoURL', 'currency', 'monthlyIncomeGoal', 'exchangeRates'
+        ])
+        && isValidUser(request.resource.data);
+      allow update: if isOwner(userId)
+        && hasOnlyAllowedFields(request.resource.data, [
+          'fullName', 'email', 'photoURL', 'currency', 'monthlyIncomeGoal', 'exchangeRates',
+          'telegramChatId', 'telegramUsername'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName', 'email', 'photoURL', 'currency', 'monthlyIncomeGoal', 'exchangeRates'
+        ])
+        && isValidUser(request.resource.data);
+      allow delete: if false;
+
+      match /categories/{catId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidCategory(request.resource.data);
+      }
+
+      match /wallets/{walletId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidWallet(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidWallet(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+
+      match /incomes/{incomeId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTransaction(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidTransaction(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+
+      match /expenses/{expenseId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTransaction(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidTransaction(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+
+      match /transfers/{transferId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTransfer(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidTransfer(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+
+      match /loans/{loanId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidLoan(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidLoan(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+
+      match /budgets/{budgetId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidBudget(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidBudget(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+
+      match /recurring/{recurringId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidRecurring(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidRecurring(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+
+      match /savingsGoals/{goalId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidSavingsGoal(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidSavingsGoal(request.resource.data)
+          && isCreatedAtImmutable();
+      }
+    }
+
+    // Default deny-all fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
