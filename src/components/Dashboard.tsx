@@ -266,7 +266,7 @@ export default function Dashboard({
     <div className="space-y-5 sm:space-y-6">
       {/* 1. Time-Frame Filter Toolbar (Warm Editorial) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-1 bg-[#faf6f4] dark:bg-[#261f22] p-1 rounded-lg border border-[#ecdeda] dark:border-[#33292c]">
+        <div className="flex flex-wrap items-center gap-1 bg-muted-surface p-1 rounded-lg border border-line">
           {[
             { id: 'this_month', label: t.records.thisMonth },
             { id: 'last_month', label: t.records.lastMonth },
@@ -282,8 +282,8 @@ export default function Dashboard({
                 onClick={() => setTimeFrame(tf.id as TimeFrame)}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#fffdfc] dark:bg-[#1f191b] text-[#25867d] dark:text-[#4db6ac] shadow-2xs ring-1 ring-[#ecdeda] dark:ring-[#33292c] font-bold'
-                    : 'text-[#716164] dark:text-[#b0a2a5] hover:text-[#2b2024] dark:hover:text-[#f5ece9]'
+                    ? 'bg-card text-brand-text shadow-2xs ring-1 ring-line font-bold'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {tf.label}
@@ -294,20 +294,20 @@ export default function Dashboard({
 
         {/* Custom date range picker if custom selected */}
         {timeFrame === 'custom' && (
-          <div className="flex items-center gap-2 bg-[#fffdfc] dark:bg-[#1f191b] px-3 py-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] shadow-2xs text-xs animate-in fade-in duration-150">
-            <span className="text-[#716164] dark:text-[#b0a2a5]">{t.records.dateFrom}</span>
+          <div className="flex items-center gap-2 bg-card px-3 py-1.5 rounded-lg border border-line shadow-2xs text-xs animate-in fade-in duration-150">
+            <span className="text-muted">{t.records.dateFrom}</span>
             <input
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="border-0 text-[#2b2024] dark:text-[#f5ece9] bg-transparent focus:outline-none cursor-pointer"
+              className="border-0 text-ink bg-transparent focus:outline-none cursor-pointer"
             />
-            <span className="text-[#716164] dark:text-[#b0a2a5]">{t.records.dateTo}</span>
+            <span className="text-muted">{t.records.dateTo}</span>
             <input
               type="date"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="border-0 text-[#2b2024] dark:text-[#f5ece9] bg-transparent focus:outline-none cursor-pointer"
+              className="border-0 text-ink bg-transparent focus:outline-none cursor-pointer"
             />
           </div>
         )}
@@ -316,9 +316,9 @@ export default function Dashboard({
       {/* Overview Metric Cards (Hero) */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-5">
         {/* Total Assets Balance Card */}
-        <div id="card-total-balance" className="rounded-xl border border-[#ecdeda] dark:border-[#33292c] bg-gradient-to-br from-[#e4eeea]/50 via-[#fffdfc] to-[#fffdfc] dark:from-[#25867d]/15 dark:via-[#1f191b] dark:to-[#1f191b] p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all duration-200">
+        <div id="card-total-balance" className="rounded-xl border border-line bg-gradient-to-br from-brand-soft/60 via-card to-card p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#716164] dark:text-[#b0a2a5]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
               {t.dashboard.totalBalance}
             </span>
             <div className="flex items-center gap-1.5">
@@ -328,19 +328,19 @@ export default function Dashboard({
                 onClick={() => setHideBalances((prev) => !prev)}
                 aria-label={hideBalances ? (language === 'mm' ? 'လက်ကျန်ငွေ ပြမည်' : 'Show balances') : (language === 'mm' ? 'လက်ကျန်ငွေ ဖျောက်မည်' : 'Hide balances')}
                 title={hideBalances ? (language === 'mm' ? 'လက်ကျန်ငွေ ပြမည်' : 'Show balances') : (language === 'mm' ? 'လက်ကျန်ငွေ ဖျောက်မည်' : 'Hide balances')}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[#716164] hover:text-[#2b2024] dark:text-[#b0a2a5] dark:hover:text-[#f5ece9] hover:bg-[#faf6f4] dark:hover:bg-[#261f22] transition-colors cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-ink hover:bg-muted-surface transition-colors cursor-pointer"
               >
                 {hideBalances ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
               <div className={`flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-inset ${
-                totalAssets >= 0 ? 'bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#25867d] dark:text-[#4db6ac] ring-[#cde0d8] dark:ring-[#25867d]/40' : 'bg-[#fdecec] dark:bg-[#a63d40]/20 text-[#a63d40] dark:text-[#e57373] ring-[#f1d5d0] dark:ring-[#a63d40]/40'
+                totalAssets >= 0 ? 'bg-brand-soft text-brand-text ring-brand-border' : 'bg-danger-soft text-danger-text ring-danger-border'
               }`}>
                 <DollarSign className="h-4.5 w-4.5" />
               </div>
             </div>
           </div>
           <div className="mt-2.5 sm:mt-3">
-            <p className="font-serif-display text-2xl sm:text-[26px] font-semibold tracking-tight text-[#2b2024] dark:text-[#f5ece9] tabular-nums break-words">
+            <p className="font-serif-display text-2xl sm:text-[26px] font-semibold tracking-tight text-ink tabular-nums break-words">
               {maskValue(
                 `${totalAssets < 0 ? '-' : ''}${currencySymbol}${Math.abs(convertFromBase(totalAssets)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
               )}
@@ -368,7 +368,7 @@ export default function Dashboard({
             <button
               type="button"
               onClick={() => (wallets.length >= 2 && onAddTransfer ? openTransferModal() : onChangeTab('wallets'))}
-              className="flex items-center justify-center gap-1 min-h-[38px] rounded-xl bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac] text-xs font-semibold hover:bg-[#d5e7df] dark:hover:bg-[#25867d]/30 transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1 min-h-[38px] rounded-xl bg-brand-soft text-brand-text text-xs font-semibold hover:bg-brand-soft transition-colors cursor-pointer"
             >
               <ArrowRightLeft className="w-3.5 h-3.5" />
               <span>{language === 'mm' ? 'လွှဲမည်' : 'Transfer'}</span>
@@ -377,9 +377,9 @@ export default function Dashboard({
         </div>
 
         {/* Period Income Card */}
-        <div id="card-total-income" className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-slate-300/80 dark:hover:border-slate-700 transition-all duration-200">
+        <div id="card-total-income" className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-slate-300/80 dark:hover:border-slate-700 transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               {t.dashboard.incomeLabel}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-emerald-200/60 dark:ring-emerald-800/60">
@@ -396,9 +396,9 @@ export default function Dashboard({
         </div>
 
         {/* Period Expenses Card */}
-        <div id="card-total-expenses" className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-slate-300/80 dark:hover:border-slate-700 transition-all duration-200">
+        <div id="card-total-expenses" className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-slate-300/80 dark:hover:border-slate-700 transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               {t.dashboard.expenseLabel}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 ring-1 ring-inset ring-rose-200/60 dark:ring-rose-800/60">
@@ -423,15 +423,15 @@ export default function Dashboard({
         <div id="dash-wallets-carousel" className="space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
             <div className="flex items-center gap-2">
-              <WalletCards className="w-4 h-4 text-[#25867d] dark:text-[#4db6ac]" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5]">
+              <WalletCards className="w-4 h-4 text-brand-text" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
                 {t.nav.wallets}
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onChangeTab('wallets')}
-              className="flex items-center gap-1 text-xs font-semibold text-[#25867d] dark:text-[#4db6ac] hover:underline cursor-pointer"
+              className="flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer"
             >
               {t.dashboard.manageWallets} <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -445,11 +445,11 @@ export default function Dashboard({
                   key={w.id}
                   type="button"
                   onClick={() => (wallets.length >= 2 && onAddTransfer ? openTransferModal(w.id) : onChangeTab('wallets'))}
-                  className="min-w-[162px] sm:min-w-[180px] md:min-w-0 snap-start flex-shrink-0 text-left rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-3.5 shadow-2xs hover:shadow-sm hover:border-[#25867d]/50 dark:hover:border-[#4db6ac]/50 transition-all cursor-pointer group"
+                  className="min-w-[162px] sm:min-w-[180px] md:min-w-0 snap-start flex-shrink-0 text-left rounded-2xl border border-line bg-card p-3.5 shadow-2xs hover:shadow-sm hover:border-brand-border transition-all cursor-pointer group"
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-[#faf6f4] dark:bg-[#261f22] flex items-center justify-center text-slate-600 dark:text-slate-300 flex-shrink-0 group-hover:bg-[#e4eeea] dark:group-hover:bg-[#25867d]/25 group-hover:text-[#25867d] dark:group-hover:text-[#4db6ac] transition-colors">
+                      <div className="w-7 h-7 rounded-lg bg-muted-surface flex items-center justify-center text-muted flex-shrink-0 group-hover:bg-brand-soft group-hover:text-brand-text transition-colors">
                         <WalletTypeIcon className="w-4 h-4" />
                       </div>
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
@@ -458,7 +458,7 @@ export default function Dashboard({
                     </div>
                   </div>
                   <p className={`text-sm font-bold tabular-nums truncate ${
-                    w.currentBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[#2b2024] dark:text-[#f5ece9]'
+                    w.currentBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-ink'
                   }`}>
                     {maskValue(
                       `${w.currentBalance < 0 ? '-' : ''}${currencySymbol}${Math.abs(convertFromBase(w.currentBalance)).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
@@ -476,10 +476,10 @@ export default function Dashboard({
         <div
           id="dash-loan-overview-strip"
           onClick={() => onChangeTab('loans')}
-          className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer group"
+          className="bg-card rounded-xl border border-line px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#25867d] dark:text-[#4db6ac]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-text">
               <HandCoins className="h-4 w-4" />
             </div>
             <div>
@@ -492,7 +492,7 @@ export default function Dashboard({
             </div>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 text-xs pt-1 sm:pt-0 border-t sm:border-t-0 border-[#ecdeda]/70 dark:border-[#33292c]">
+          <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 text-xs pt-1 sm:pt-0 border-t sm:border-t-0 border-line/70">
             <div className="flex items-center gap-1.5">
               <span className="text-slate-400 font-medium">{t.dashboard.toReceive}:</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">
@@ -506,7 +506,7 @@ export default function Dashboard({
                 {currencySymbol}{convertFromBase(loanStats.borrowed).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#25867d] dark:group-hover:text-[#4db6ac] group-hover:translate-x-0.5 transition-all hidden sm:block" />
+            <ArrowRight className="w-3.5 h-3.5 text-subtle group-hover:text-brand-text group-hover:translate-x-0.5 transition-all hidden sm:block" />
           </div>
         </div>
       )}
@@ -514,12 +514,12 @@ export default function Dashboard({
       {/* Visual Charts Section */}
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Monthly Income vs Expense Chart */}
-        <div id="card-monthly-chart" className="rounded-xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-6 lg:col-span-2 flex flex-col min-h-[300px] sm:h-[360px]">
+        <div id="card-monthly-chart" className="rounded-xl border border-line bg-card p-4 sm:p-6 lg:col-span-2 flex flex-col min-h-[300px] sm:h-[360px]">
           <div className="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm">{t.dashboard.incomeVsExpense}</h2>
+            <h2 className="font-semibold text-ink text-sm">{t.dashboard.incomeVsExpense}</h2>
             <div className="flex items-center gap-3 text-xs">
               <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 bg-[#25867d] rounded-sm" />
+                <div className="w-2.5 h-2.5 bg-brand rounded-sm" />
                 <span className="text-slate-600 dark:text-slate-300 font-medium">{t.dashboard.incomeLabel}</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -532,7 +532,7 @@ export default function Dashboard({
             {incomes.length === 0 && expenses.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center p-4">
                 <Activity className="h-10 w-10 text-slate-300 dark:text-slate-600 mb-2" />
-                <p className="text-sm text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.noTransactions}</p>
+                <p className="text-sm text-muted">{t.dashboard.noTransactions}</p>
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -561,10 +561,10 @@ export default function Dashboard({
         </div>
 
         {/* Expenses by Category Pie Chart (Reflecting Period) */}
-        <div id="card-category-chart" className="rounded-xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-6 flex flex-col min-h-[300px] sm:h-[360px]">
+        <div id="card-category-chart" className="rounded-xl border border-line bg-card p-4 sm:p-6 flex flex-col min-h-[300px] sm:h-[360px]">
           <div className="mb-3 sm:mb-4 flex items-center justify-between">
-            <h2 className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm">{t.dashboard.expenseByCategory}</h2>
-            <span className="text-[10px] bg-[#faf6f4] dark:bg-[#261f22] text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-medium">
+            <h2 className="font-semibold text-ink text-sm">{t.dashboard.expenseByCategory}</h2>
+            <span className="text-[10px] bg-muted-surface text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-medium">
               {dateRange.label}
             </span>
           </div>
@@ -572,7 +572,7 @@ export default function Dashboard({
             {periodData.filteredExpenses.length === 0 ? (
               <div className="flex flex-col items-center justify-center text-center p-4">
                 <Folder className="h-10 w-10 text-slate-300 dark:text-slate-600 mb-2" />
-                <p className="text-sm text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.noExpenseThisMonth}</p>
+                <p className="text-sm text-muted">{t.dashboard.noExpenseThisMonth}</p>
               </div>
             ) : (
               <>
@@ -623,7 +623,7 @@ export default function Dashboard({
                         <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
                         <span className="truncate text-slate-700 dark:text-slate-200">{entry.name}</span>
                       </div>
-                      <div className="text-[#716164] dark:text-[#b0a2a5] flex-shrink-0 ml-2">
+                      <div className="text-muted flex-shrink-0 ml-2">
                         {currencySymbol}{convertFromBase(entry.value).toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-slate-400 text-[10px]">({entry.percentage}%)</span>
                       </div>
                     </div>
@@ -647,13 +647,13 @@ export default function Dashboard({
       />
 
       {/* Recent Transactions */}
-      <div id="card-recent-transactions" className="rounded-xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-6 shadow-2xs">
+      <div id="card-recent-transactions" className="rounded-xl border border-line bg-card p-4 sm:p-6 shadow-2xs">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm">{t.dashboard.recentTransactions}</h2>
+          <h2 className="font-semibold text-ink text-sm">{t.dashboard.recentTransactions}</h2>
           <button
             id="dash-btn-view-all-tx"
             onClick={() => onChangeTab('transactions')}
-            className="flex items-center gap-1 text-xs font-semibold text-[#25867d] dark:text-[#4db6ac] hover:text-[#1d6b64] dark:hover:text-[#4db6ac] hover:underline cursor-pointer min-h-[36px]"
+            className="flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer min-h-[36px]"
           >
             {t.common.viewAll} <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -663,10 +663,10 @@ export default function Dashboard({
           {recentTransactions.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-8">
               <Calendar className="h-9 w-9 text-slate-300 dark:text-slate-600 mb-2" />
-              <p className="text-sm text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.noTransactions}</p>
+              <p className="text-sm text-muted">{t.dashboard.noTransactions}</p>
             </div>
           ) : (
-            <div className="divide-y divide-[#ecdeda]/70 dark:divide-[#33292c]">
+            <div className="divide-y divide-line/70">
               {recentTransactions.map((tx) => (
                 <div key={`${tx.type}-${tx.id}`} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -680,7 +680,7 @@ export default function Dashboard({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{tx.title}</p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-slate-400">
-                        <span className="bg-[#faf6f4] dark:bg-[#261f22] px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-600 dark:text-slate-300">
+                        <span className="bg-muted-surface px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-600 dark:text-slate-300">
                           {tx.category}
                         </span>
                         <span className="hidden sm:inline">•</span>

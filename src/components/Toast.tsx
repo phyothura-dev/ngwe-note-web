@@ -36,14 +36,14 @@ export function ToastContainer({ toasts, onClose }: ToastContainerProps) {
                 ? 'bg-rose-50 dark:bg-rose-950/90 border-rose-100 dark:border-rose-800 text-rose-800 dark:text-rose-200'
                 : toast.type === 'warning'
                 ? 'bg-amber-50 dark:bg-amber-950/90 border-amber-100 dark:border-amber-800 text-amber-800 dark:text-amber-200'
-                : 'bg-[#e4eeea] dark:bg-[#25867d]/20 border-[#cde0d8] dark:border-[#25867d]/40 text-[#1d6b64] dark:text-[#cde0d8]'
+                : 'bg-brand-soft border-brand-border text-brand-text'
             }`}
           >
             <div className="flex-shrink-0 mt-0.5">
               {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-emerald-600" />}
               {toast.type === 'error' && <XCircle className="w-5 h-5 text-rose-600" />}
               {toast.type === 'warning' && <AlertCircle className="w-5 h-5 text-amber-600" />}
-              {toast.type === 'info' && <Info className="w-5 h-5 text-[#25867d]" />}
+              {toast.type === 'info' && <Info className="w-5 h-5 text-brand-text" />}
             </div>
             
             <div className="flex-1 text-sm font-medium pr-2">
@@ -55,7 +55,7 @@ export function ToastContainer({ toasts, onClose }: ToastContainerProps) {
               type="button"
               aria-label="Close notification"
               onClick={() => onClose(toast.id)}
-              className="flex-shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/30 cursor-pointer"
+              className="flex-shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

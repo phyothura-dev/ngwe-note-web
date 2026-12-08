@@ -24,9 +24,16 @@ import { isDateInCurrentMonth } from './utils/finance';
 
 function parseHashRoute(): { route: RouteId; isNotFound: boolean } {
   const hash = window.location.hash.replace(/^#\/?/, '').trim();
-  if (!hash) return { route: 'dashboard', isNotFound: false };
-  if (isValidRouteId(hash)) return { route: hash, isNotFound: false };
-  return { route: 'dashboard', isNotFound: true };
+  if (hash) {
+    if (isValidRouteId(hash)) return { route: hash, isNotFound: false };
+    return { route: 'dashboard', isNotFound: true };
+  }
+  const tabParam = new URLSearchParams(window.location.search).get('tab')?.trim();
+  if (tabParam) {
+    if (isValidRouteId(tabParam)) return { route: tabParam, isNotFound: false };
+    return { route: 'dashboard', isNotFound: true };
+  }
+  return { route: 'dashboard', isNotFound: false };
 }
 
 export default function App() {
@@ -220,33 +227,33 @@ export default function App() {
           }
           details={
             <div className="space-y-4">
-              <div className="p-4 bg-rose-50/70 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/60 rounded-xl space-y-2">
-                <p className="text-xs font-semibold text-rose-900 dark:text-rose-200 flex items-center gap-1.5">
+              <div className="p-4 bg-danger-soft border border-danger-border rounded-xl space-y-2">
+                <p className="text-xs font-semibold text-danger-text flex items-center gap-1.5">
                   Firestore error code:{' '}
-                  <code className="bg-rose-100 dark:bg-rose-900/80 px-1.5 py-0.5 rounded font-mono text-xs">
+                  <code className="bg-danger-soft px-1.5 py-0.5 rounded font-mono text-xs">
                     {dbError.code}
                   </code>
                 </p>
-                <p className="text-xs text-rose-800 dark:text-rose-300 leading-relaxed font-mono whitespace-pre-wrap break-all">
+                <p className="text-xs text-danger-text leading-relaxed font-mono whitespace-pre-wrap break-all">
                   {dbError.message}
                 </p>
                 {dbError.path && (
-                  <p className="text-[11px] text-[#716164] dark:text-[#b0a2a5]">
+                  <p className="text-[11px] text-muted">
                     Attempted path:{' '}
-                    <code className="bg-[#faf6f4] dark:bg-[#261f22] px-1.5 py-0.5 rounded font-mono text-xs text-slate-700 dark:text-slate-200">
+                    <code className="bg-muted-surface px-1.5 py-0.5 rounded font-mono text-xs text-ink">
                       {dbError.path}
                     </code>
                   </p>
                 )}
               </div>
-              <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="space-y-2 text-xs text-muted leading-relaxed">
                 <p>
                   • Verify Cloud Firestore is initialized in{' '}
                   <a
                     href={`https://console.firebase.google.com/project/${auth.app.options.projectId}/firestore`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#25867d] dark:text-[#4db6ac] hover:underline font-semibold"
+                    className="text-brand-text hover:underline font-semibold"
                   >
                     Firebase Console
                   </a>
@@ -254,7 +261,7 @@ export default function App() {
                 </p>
                 <p>
                   • Ensure Firestore Security Rules are deployed for{' '}
-                  <code className="bg-[#faf6f4] dark:bg-[#261f22] px-1 py-0.5 rounded font-mono">
+                  <code className="bg-muted-surface px-1 py-0.5 rounded font-mono text-ink">
                     {auth.app.options.projectId}/(default)
                   </code>
                   .
@@ -270,7 +277,7 @@ export default function App() {
   return (
     <CurrencyProvider profile={profile}>
       <title>{`${getRouteTitle(currentRoute, t)} — NgweNote`}</title>
-      <div className="flex h-dvh w-full overflow-hidden bg-[#fff9f7] dark:bg-[#161213] transition-colors duration-200">
+      <div className="flex h-dvh w-full overflow-hidden bg-paper transition-colors duration-200">
       {/* Toast notifications */}
       <ToastContainer toasts={toasts} onClose={handleCloseToast} />
 
@@ -375,7 +382,7 @@ export default function App() {
             setQuickAddOpen(true);
           }}
           aria-label={t.records.addExpense}
-          className="fixed bottom-20 right-4 z-30 lg:hidden flex h-13 w-13 items-center justify-center rounded-2xl bg-[#25867d] hover:bg-[#1d6b64] text-white shadow-lg shadow-[#25867d]/25 active:scale-95 transition-all cursor-pointer"
+          className="fixed bottom-20 right-4 z-30 lg:hidden flex h-13 w-13 items-center justify-center rounded-2xl bg-brand hover:bg-brand-hover text-white shadow-lg shadow-brand/25 active:scale-95 transition-all cursor-pointer"
         >
           <Plus className="h-6 w-6" />
         </button>

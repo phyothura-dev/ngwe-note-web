@@ -37,13 +37,13 @@ export function Toggle({
           {label && (
             <label
               htmlFor={id}
-              className="block text-sm font-semibold text-[#2b2024] dark:text-[#f5ece9] cursor-pointer"
+              className="block text-sm font-semibold text-ink cursor-pointer"
             >
               {label}
             </label>
           )}
           {description && (
-            <p className="text-xs text-[#716164] dark:text-[#b0a2a5] mt-0.5">{description}</p>
+            <p className="text-xs text-muted mt-0.5">{description}</p>
           )}
         </div>
       )}
@@ -55,8 +55,8 @@ export function Toggle({
         aria-label={label || 'Toggle'}
         disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
-        className={`relative inline-flex flex-shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/45 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${trackSize} ${
-          checked ? 'bg-[#25867d]' : 'bg-[#ecdeda] dark:bg-[#33292c]'
+        className={`relative inline-flex flex-shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${trackSize} ${
+          checked ? 'bg-brand' : 'bg-line'
         }`}
       >
         <span

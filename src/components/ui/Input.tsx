@@ -25,15 +25,15 @@ export function Input({
 }: InputProps) {
   const isNumeric = type === 'number';
   const baseBorder = error
-    ? 'border-[#a63d40] dark:border-[#e57373] focus:border-[#a63d40] focus:ring-[#a63d40]/20'
-    : 'border-[#ecdeda] dark:border-[#33292c] focus:border-[#25867d] focus:ring-[#25867d]/20';
+    ? 'border-danger-text focus:border-danger-text focus:ring-danger-text/20'
+    : 'border-line focus:border-brand focus:ring-brand/20';
 
   return (
     <div className={containerClassName}>
       {label && (
         <label
           htmlFor={id}
-          className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5"
+          className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5"
         >
           {label}
           {required ? ' *' : ''}
@@ -41,7 +41,7 @@ export function Input({
       )}
       <div className="relative">
         {leftIcon && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#716164] dark:text-[#b0a2a5]">
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted">
             {leftIcon}
           </div>
         )}
@@ -51,7 +51,7 @@ export function Input({
           type={type}
           required={required}
           aria-invalid={error ? 'true' : undefined}
-          className={`w-full h-10 rounded-md border bg-[#fffdfc] dark:bg-[#261f22] text-base sm:text-sm text-[#2b2024] dark:text-[#f5ece9] placeholder:text-[#9c8c8f] dark:placeholder:text-[#7f7073] transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`w-full h-10 rounded-lg border bg-input text-base sm:text-sm text-ink placeholder:text-subtle transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed ${
             leftIcon ? 'pl-9' : 'px-3'
           } ${rightElement ? 'pr-10' : 'pr-3'} ${isNumeric ? 'tabular-nums' : ''} ${baseBorder} ${className}`}
           {...props}
@@ -63,12 +63,12 @@ export function Input({
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-xs font-medium text-[#a63d40] dark:text-[#e57373]">
+        <p role="alert" className="mt-1 text-xs font-medium text-danger-text">
           {error}
         </p>
       )}
       {!error && hint && (
-        <p className="mt-1 text-xs text-[#716164] dark:text-[#b0a2a5]">{hint}</p>
+        <p className="mt-1 text-xs text-muted">{hint}</p>
       )}
     </div>
   );

@@ -7,6 +7,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useScrollLock } from '../hooks/useScrollLock';
 import { useFormDraft } from '../hooks/useFormDraft';
+import { Input, Button } from './ui';
 import CustomSelect from './CustomSelect';
 
 interface QuickAddSheetProps {
@@ -42,6 +43,7 @@ export default function QuickAddSheet({
   const [category, setCategory] = useState('');
   const [walletId, setWalletId] = useState('');
   const [date, setDate] = useState(getLocalDateString());
+  const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { loadDraft, saveDraft, clearDraft } = useFormDraft<{
@@ -51,6 +53,7 @@ export default function QuickAddSheet({
     category: string;
     walletId: string;
     date: string;
+    note: string;
   }>('quick-add');
 
   const relevantCategories = useMemo(
@@ -61,19 +64,21 @@ export default function QuickAddSheet({
   useEffect(() => {
     if (isOpen) {
       const draft = loadDraft();
-      if (draft && (draft.title.trim() || draft.amount.trim())) {
+      if (draft && (draft.title.trim() || draft.amount.trim() || draft.note?.trim())) {
         setTxType(draft.txType || initialType);
         setTitle(draft.title || '');
         setAmount(draft.amount || '');
         setCategory(draft.category || '');
         setDate(draft.date || getLocalDateString());
         setWalletId(draft.walletId || wallets[0]?.id || '');
+        setNote(draft.note || '');
       } else {
         setTxType(initialType);
         setTitle('');
         setAmount('');
         setDate(getLocalDateString());
         setWalletId(wallets[0]?.id || '');
+        setNote('');
       }
     }
   }, [isOpen, initialType, wallets, loadDraft]);
@@ -81,10 +86,10 @@ export default function QuickAddSheet({
   useEffect(() => {
     if (!isOpen) return;
     saveDraft(
-      { txType, title, amount, category, walletId, date },
-      Boolean(title.trim() || amount.trim())
+      { txType, title, amount, category, walletId, date, note },
+      Boolean(title.trim() || amount.trim() || note.trim())
     );
-  }, [isOpen, txType, title, amount, category, walletId, date, saveDraft]);
+  }, [isOpen, txType, title, amount, category, walletId, date, note, saveDraft]);
 
   useEffect(() => {
     if (isOpen) {
@@ -123,11 +128,13 @@ export default function QuickAddSheet({
 
     setIsSubmitting(true);
     try {
+      const trimmedNote = note.trim();
       const payload = {
         title: title.trim(),
         amount: parsedAmount,
         category,
-        walletId: walletId || undefined,
+        ...(walletId ? { walletId } : {}),
+        ...(trimmedNote ? { note: trimmedNote } : {}),
         date: date || getLocalDateString(),
       };
       if (isIncome) {
@@ -157,36 +164,36 @@ export default function QuickAddSheet({
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs overscroll-contain"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40 dark:bg-black/60 backdrop-blur-xs overscroll-contain"
     >
-      <div className="relative w-full sm:max-w-md bg-[#fffdfc] dark:bg-[#1f191b] rounded-t-3xl sm:rounded-2xl border-t sm:border border-[#ecdeda] dark:border-[#33292c] px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto overscroll-contain animate-in fade-in duration-150">
+      <div className="relative w-full sm:max-w-md bg-card rounded-t-3xl sm:rounded-2xl border-t sm:border border-line px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto overscroll-contain animate-in fade-in duration-150">
         {/* Mobile Drag Handle */}
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line sm:hidden" />
 
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h3 id="quick-add-sheet-title" className="text-base font-bold text-[#2b2024] dark:text-[#f5ece9]">
+          <h3 id="quick-add-sheet-title" className="text-base font-bold text-ink">
             {isIncome ? t.records.addIncome : t.records.addExpense}
           </h3>
           <button
             type="button"
             aria-label={t.common.close}
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-muted hover:text-ink hover:bg-muted-surface transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Income / Expense Segmented Toggle */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#faf6f4] dark:bg-[#261f22] mb-4">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted-surface mb-4">
           <button
             type="button"
             onClick={() => setTxType('expense')}
             className={`flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               !isIncome
-                ? 'bg-[#fffdfc] dark:bg-[#1f191b] text-rose-600 dark:text-rose-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-card text-danger-text shadow-xs'
+                : 'text-muted'
             }`}
           >
             <ArrowUpRight className="w-4 h-4" />
@@ -197,8 +204,8 @@ export default function QuickAddSheet({
             onClick={() => setTxType('income')}
             className={`flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               isIncome
-                ? 'bg-[#fffdfc] dark:bg-[#1f191b] text-emerald-600 dark:text-emerald-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-card text-success-text shadow-xs'
+                : 'text-muted'
             }`}
           >
             <ArrowDownLeft className="w-4 h-4" />
@@ -209,11 +216,9 @@ export default function QuickAddSheet({
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {/* Amount + Preset Chips */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-              {t.common.amount} ({baseCurrencySymbol.trim()}) *
-            </label>
-            <input
+            <Input
               id="quick-add-amount"
+              label={`${t.common.amount} (${baseCurrencySymbol.trim()})`}
               type="number"
               inputMode="decimal"
               step="0.01"
@@ -221,7 +226,7 @@ export default function QuickAddSheet({
               placeholder="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="block w-full h-12 px-3.5 border border-[#ecdeda] dark:border-[#33292c] rounded-xl text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] focus:ring-2 focus:ring-[#25867d]/30 text-lg font-bold tabular-nums bg-slate-50/50 dark:bg-slate-800/80 transition-all"
+              className="h-12 rounded-xl text-lg font-bold"
             />
             <div className="flex flex-wrap gap-1.5 mt-2">
               {PRESET_AMOUNTS.map((preset) => (
@@ -229,7 +234,7 @@ export default function QuickAddSheet({
                   key={preset}
                   type="button"
                   onClick={() => handlePresetTap(preset)}
-                  className="px-2.5 py-1 rounded-lg bg-[#faf6f4] dark:bg-[#261f22] hover:bg-[#e4eeea] dark:hover:bg-[#25867d]/30/50 text-slate-700 dark:text-slate-200 hover:text-[#25867d] dark:hover:text-[#4db6ac] text-xs font-semibold tabular-nums transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-muted-surface hover:bg-brand-soft text-ink hover:text-brand-text text-xs font-semibold tabular-nums transition-colors cursor-pointer"
                 >
                   +{preset.toLocaleString()}
                 </button>
@@ -238,25 +243,21 @@ export default function QuickAddSheet({
           </div>
 
           {/* Title */}
-          <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-              {t.common.title} *
-            </label>
-            <input
-              id="quick-add-title"
-              type="text"
-              required
-              placeholder={isIncome ? t.records.titlePlaceholderIncome : t.records.titlePlaceholderExpense}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="block w-full h-10 px-3.5 border border-[#ecdeda] dark:border-[#33292c] rounded-xl text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] focus:ring-2 focus:ring-[#25867d]/30 text-sm bg-white dark:bg-slate-800 transition-all"
-            />
-          </div>
+          <Input
+            id="quick-add-title"
+            label={t.common.title}
+            type="text"
+            required
+            placeholder={isIncome ? t.records.titlePlaceholderIncome : t.records.titlePlaceholderExpense}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="rounded-xl"
+          />
 
           {/* Category & Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                 {t.common.category} *
               </label>
               <CustomSelect
@@ -268,25 +269,21 @@ export default function QuickAddSheet({
               />
             </div>
 
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-                {t.common.date} *
-              </label>
-              <input
-                id="quick-add-date"
-                type="date"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="block w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-xl text-[#2b2024] dark:text-[#f5ece9] focus:outline-none focus:border-[#25867d] focus:ring-2 focus:ring-[#25867d]/30 text-sm bg-white dark:bg-slate-800 cursor-pointer"
-              />
-            </div>
+            <Input
+              id="quick-add-date"
+              label={t.common.date}
+              type="date"
+              required
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="rounded-xl cursor-pointer"
+            />
           </div>
 
           {/* Wallet */}
           {wallets.length > 0 && (
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                 {t.common.wallet}
               </label>
               <CustomSelect
@@ -301,20 +298,30 @@ export default function QuickAddSheet({
             </div>
           )}
 
+          {/* Note */}
+          <Input
+            id="quick-add-note"
+            label={t.common.note}
+            type="text"
+            maxLength={500}
+            placeholder={t.records.notePlaceholder}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="rounded-xl"
+          />
+
           {/* Submit */}
-          <button
+          <Button
             id="btn-quick-add-submit"
             type="submit"
-            disabled={isSubmitting}
-            className={`w-full min-h-[46px] mt-2 rounded-xl text-sm font-semibold text-white transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-sm ${
-              isIncome
-                ? 'bg-emerald-600 hover:bg-emerald-700'
-                : 'bg-[#25867d] hover:bg-[#1d6b64]'
+            isLoading={isSubmitting}
+            leftIcon={<Plus className="w-4 h-4" />}
+            className={`w-full min-h-[46px] mt-2 rounded-xl shadow-sm ${
+              isIncome ? 'bg-emerald-600 hover:bg-emerald-700' : ''
             }`}
           >
-            <Plus className="w-4 h-4" />
-            <span>{isSubmitting ? t.common.saving : (language === 'mm' ? 'မှတ်တမ်းတင်မည်' : t.common.save)}</span>
-          </button>
+            {isSubmitting ? t.common.saving : (language === 'mm' ? 'မှတ်တမ်းတင်မည်' : t.common.save)}
+          </Button>
         </form>
       </div>
     </div>

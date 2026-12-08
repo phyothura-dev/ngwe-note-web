@@ -30,14 +30,14 @@ export default function Sidebar({
   return (
     <aside
       id="app-sidebar"
-      className={`hidden lg:flex flex-col border-r border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] transition-all duration-200 ease-in-out flex-shrink-0 ${
+      className={`hidden lg:flex flex-col border-r border-line bg-card transition-all duration-200 ease-in-out flex-shrink-0 ${
         isCollapsed ? 'w-20' : 'w-64'
       }`}
     >
       {/* Header/Logo */}
       <div
         id="sidebar-header"
-        className={`flex h-16 items-center border-b border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] ${
+        className={`flex h-16 items-center border-b border-line bg-card ${
           isCollapsed ? 'justify-center px-0' : 'justify-between px-5'
         }`}
       >
@@ -45,13 +45,13 @@ export default function Sidebar({
           <img
             src="/logo.png"
             alt="Ngwe Note"
-            className="h-9 w-9 rounded-lg object-contain shadow-xs border border-[#ecdeda] dark:border-[#33292c] flex-shrink-0"
+            className="h-9 w-9 rounded-lg object-contain shadow-xs border border-line flex-shrink-0"
           />
           <div className="flex flex-col min-w-0">
-            <span className="font-serif-display text-[18px] font-semibold text-[#2b2024] dark:text-[#f5ece9] tracking-tight leading-tight truncate">
+            <span className="font-serif-display text-[18px] font-semibold text-ink tracking-tight leading-tight truncate">
               Ngwe Note
             </span>
-            <span className="text-[10px] font-semibold text-[#25867d] dark:text-[#4db6ac] tracking-[0.14em] uppercase">
+            <span className="text-[10px] font-semibold text-brand-text tracking-[0.14em] uppercase">
               {t.nav.financeHub}
             </span>
           </div>
@@ -62,7 +62,7 @@ export default function Sidebar({
             id="btn-toggle-sidebar-collapse"
             type="button"
             onClick={onToggleCollapse}
-            className="flex h-9 w-9 items-center justify-center rounded-md text-[#716164] dark:text-[#b0a2a5] hover:bg-[#faf6f4] dark:hover:bg-[#261f22] hover:text-[#2b2024] dark:hover:text-[#f5ece9] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/45 cursor-pointer flex-shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-muted hover:bg-muted-surface hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 cursor-pointer flex-shrink-0"
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
@@ -84,22 +84,22 @@ export default function Sidebar({
               onClick={() => onNavigate(item.id)}
               title={isCollapsed ? t.nav[item.labelKey] : undefined}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex w-full min-h-[42px] items-center gap-3 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/45 cursor-pointer ${
+              className={`flex w-full min-h-[42px] items-center gap-3 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 cursor-pointer ${
                 isCollapsed ? 'justify-center px-0' : ''
               } ${
                 isActive
-                  ? 'bg-[#e4eeea]/85 dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac] font-semibold'
-                  : 'text-[#716164] dark:text-[#b0a2a5] hover:bg-[#faf6f4] dark:hover:bg-[#261f22] hover:text-[#2b2024] dark:hover:text-[#f5ece9]'
+                  ? 'bg-brand-soft text-brand-text font-semibold'
+                  : 'text-muted hover:bg-muted-surface hover:text-ink'
               }`}
             >
               <IconComponent
                 className={`h-[18px] w-[18px] flex-shrink-0 ${
-                  isActive ? 'text-[#25867d] dark:text-[#4db6ac]' : 'text-[#8c7677] dark:text-[#8c7e81]'
+                  isActive ? 'text-brand-text' : 'text-subtle'
                 }`}
               />
               <span className={`truncate ${isCollapsed ? 'hidden' : ''}`}>{t.nav[item.labelKey]}</span>
               {isActive && !isCollapsed && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#25867d] dark:bg-[#4db6ac] flex-shrink-0" />
+                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-text flex-shrink-0" />
               )}
             </button>
           );
@@ -107,7 +107,7 @@ export default function Sidebar({
       </nav>
 
       {/* User Profile Info & Actions (Compact Editorial Footer) */}
-      <div className={`border-t border-[#ecdeda] dark:border-[#33292c] bg-[#faf6f4]/70 dark:bg-[#1a1517] ${isCollapsed ? 'p-2.5 space-y-2' : 'p-3 space-y-2.5'}`}>
+      <div className={`border-t border-line bg-muted-surface/70 ${isCollapsed ? 'p-2.5 space-y-2' : 'p-3 space-y-2.5'}`}>
         {isInstallable && onInstallApp && (
           <button
             id="sidebar-btn-install"
@@ -115,7 +115,7 @@ export default function Sidebar({
             onClick={onInstallApp}
             title={isCollapsed ? t.nav.installApp : undefined}
             aria-label={t.nav.installApp}
-            className={`flex w-full items-center gap-2 rounded-md text-xs font-semibold text-[#1d6b64] dark:text-[#4db6ac] bg-[#e4eeea]/80 dark:bg-[#25867d]/20 hover:bg-[#d5e7df] dark:hover:bg-[#25867d]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/45 cursor-pointer border border-[#cde0d8] dark:border-[#25867d]/40 ${
+            className={`flex w-full items-center gap-2 rounded-md text-xs font-semibold text-brand-text bg-brand-soft hover:opacity-90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 cursor-pointer border border-brand-border ${
               isCollapsed ? 'h-9 justify-center px-0' : 'h-9 px-3 justify-center'
             }`}
           >
@@ -130,7 +130,7 @@ export default function Sidebar({
             type="button"
             onClick={() => onNavigate('profile')}
             title={isCollapsed ? profile?.fullName || t.nav.profile : t.nav.profile}
-            className={`flex items-center gap-2.5 min-w-0 rounded-lg p-1.5 text-left hover:bg-[#f2e8e4]/70 dark:hover:bg-[#261f22] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/45 cursor-pointer ${
+            className={`flex items-center gap-2.5 min-w-0 rounded-lg p-1.5 text-left hover:bg-line/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 cursor-pointer ${
               isCollapsed ? 'justify-center' : 'flex-1'
             }`}
           >
@@ -143,13 +143,13 @@ export default function Sidebar({
               }
               referrerPolicy="no-referrer"
               alt="Profile"
-              className="h-8 w-8 rounded-full border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#261f22] object-cover flex-shrink-0"
+              className="h-8 w-8 rounded-full border border-line bg-card object-cover flex-shrink-0"
             />
             <div className={`flex-1 min-w-0 ${isCollapsed ? 'hidden' : ''}`}>
-              <p className="truncate text-xs font-semibold text-[#2b2024] dark:text-[#f5ece9] leading-tight">
+              <p className="truncate text-xs font-semibold text-ink leading-tight">
                 {profile?.fullName || 'User'}
               </p>
-              <p className="truncate text-[11px] text-[#716164] dark:text-[#b0a2a5] leading-tight mt-0.5">
+              <p className="truncate text-[11px] text-muted leading-tight mt-0.5">
                 {profile?.email || 'user@example.com'}
               </p>
             </div>
@@ -161,7 +161,7 @@ export default function Sidebar({
             onClick={onSignOut}
             title={t.nav.signOut}
             aria-label={t.nav.signOut}
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-[#a63d40] dark:text-[#e57373] hover:bg-[#fdecec] dark:hover:bg-[#a63d40]/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a63d40]/40 cursor-pointer"
+            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-danger-text hover:bg-danger-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40 cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
           </button>

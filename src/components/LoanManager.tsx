@@ -371,9 +371,9 @@ export default function LoanManager({
       {/* 3 Overview Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Lent (Receivable) */}
-        <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs relative overflow-hidden">
+        <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.toReceive}</span>
+            <span className="text-xs font-semibold text-muted">{t.dashboard.toReceive}</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
               <ArrowDownLeft className="h-5 w-5" />
             </div>
@@ -386,9 +386,9 @@ export default function LoanManager({
         </div>
 
         {/* Total Borrowed (Payable) */}
-        <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs relative overflow-hidden">
+        <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.toPay}</span>
+            <span className="text-xs font-semibold text-muted">{t.dashboard.toPay}</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/60">
               <ArrowUpRight className="h-5 w-5" />
             </div>
@@ -401,16 +401,16 @@ export default function LoanManager({
         </div>
 
         {/* Active vs Completed count */}
-        <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs relative overflow-hidden">
+        <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#716164] dark:text-[#b0a2a5]">{t.loans.activeLoansCount}</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#25867d] dark:text-[#4db6ac] border border-[#cde0d8] dark:border-[#25867d]/40">
+            <span className="text-xs font-semibold text-muted">{t.loans.activeLoansCount}</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand-text border border-brand-border">
               <HandCoins className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
-            <div className="text-xl sm:text-2xl font-bold text-[#2b2024] dark:text-[#f5ece9] tracking-tight">
-              {activeCount} <span className="text-sm font-medium text-[#716164] dark:text-[#b0a2a5]">{t.common.recordsCount}</span>
+            <div className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+              {activeCount} <span className="text-sm font-medium text-muted">{t.common.recordsCount}</span>
             </div>
             {completedCount > 0 && (
               <span className="text-[11px] font-medium text-slate-400">
@@ -422,7 +422,7 @@ export default function LoanManager({
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] overflow-hidden shadow-2xs">
+      <div className="bg-card rounded-xl border border-line overflow-hidden shadow-2xs">
         {/* Header row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-5 pb-3">
           <h3 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{t.nav.loans}</h3>
@@ -430,7 +430,7 @@ export default function LoanManager({
             id="btn-open-add-loan"
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-[#25867d] px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-semibold text-white hover:bg-[#1d6b64] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/30 cursor-pointer w-full sm:w-auto min-h-[40px] sm:min-h-0"
+            className="flex items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-semibold text-white hover:bg-brand-hover transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 cursor-pointer w-full sm:w-auto min-h-[40px] sm:min-h-0"
           >
             <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span>{t.common.add}</span>
@@ -438,10 +438,10 @@ export default function LoanManager({
         </div>
 
         {/* Filter Controls Row */}
-        <div className="border-b border-[#ecdeda]/70 dark:border-[#33292c] px-4 sm:px-6 pb-4 sm:pb-5">
+        <div className="border-b border-line/70 px-4 sm:px-6 pb-4 sm:pb-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
             {/* Filter Tabs */}
-            <div className="flex items-center gap-1 bg-[#faf6f4] dark:bg-[#261f22] p-1 rounded-lg h-9 sm:col-span-2 lg:col-span-5 overflow-x-auto scrollbar-none">
+            <div className="flex items-center gap-1 bg-muted-surface p-1 rounded-lg h-9 sm:col-span-2 lg:col-span-5 overflow-x-auto scrollbar-none">
               {(
                 [
                   { id: 'all', label: t.common.all },
@@ -456,7 +456,7 @@ export default function LoanManager({
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex-1 min-w-[64px] h-7 px-2 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap text-center flex items-center justify-center ${
                     activeTab === tab.id
-                      ? 'bg-[#fffdfc] dark:bg-[#1f191b] text-[#25867d] dark:text-[#4db6ac] shadow-2xs'
+                      ? 'bg-card text-brand-text shadow-2xs'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -474,7 +474,7 @@ export default function LoanManager({
                 placeholder={t.common.search}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-9 pl-9 pr-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30 text-xs font-medium transition-all"
+                className="w-full h-9 pl-9 pr-3 bg-input hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-line hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all"
               />
             </div>
 
@@ -502,7 +502,7 @@ export default function LoanManager({
         {/* Content Section */}
         {loans.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-16 px-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#25867d] dark:text-[#4db6ac] mb-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand-text mb-4">
               <HandCoins className="w-7 h-7" />
             </div>
             <h4 className="font-bold text-slate-800 dark:text-slate-100 text-base">{t.loans.noLoans}</h4>
@@ -510,7 +510,7 @@ export default function LoanManager({
           </div>
         ) : filteredLoans.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-16 px-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#faf6f4] dark:bg-[#261f22] text-slate-400 mb-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted-surface text-slate-400 mb-3">
               <Clock className="w-6 h-6" />
             </div>
             <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{t.records.noFilteredResults}</h4>
@@ -522,7 +522,7 @@ export default function LoanManager({
                 setSearch('');
                 setWalletFilter('all');
               }}
-              className="mt-4 rounded-lg border border-[#ecdeda] dark:border-[#33292c] px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="mt-4 rounded-lg border border-line px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-input hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
               {t.common.clearFilters}
             </button>
@@ -533,7 +533,7 @@ export default function LoanManager({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#faf6f4] dark:bg-[#261f22] border-b border-[#ecdeda] dark:border-[#33292c] text-[11px] font-semibold tracking-wider text-[#716164] dark:text-[#b0a2a5] uppercase">
+                  <tr className="bg-muted-surface border-b border-line text-[11px] font-semibold tracking-wider text-muted uppercase">
                     <th className="py-3 px-6">{t.loans.personName}</th>
                     <th className="py-3 px-4">{t.transactions.typeLabel}</th>
                     <th className="py-3 px-4">{t.common.wallet}</th>
@@ -544,7 +544,7 @@ export default function LoanManager({
                     <th className="py-3 px-6 text-right">{t.common.actions}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ecdeda]/70 dark:divide-[#33292c] text-xs text-slate-700 dark:text-slate-300">
+                <tbody className="divide-y divide-line/70 text-xs text-slate-700 dark:text-slate-300">
                   {filteredLoans.map((loan) => {
                     const overdue = checkIsOverdue(loan.dueDate, loan.status);
                     const percent = loan.amount > 0 ? Math.min(100, Math.round((loan.paidAmount / loan.amount) * 100)) : 0;
@@ -553,7 +553,7 @@ export default function LoanManager({
                       <tr key={loan.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                         {/* Person Name & Note */}
                         <td className="py-3.5 px-6">
-                          <div className="font-semibold text-[#2b2024] dark:text-[#f5ece9] flex items-center gap-1.5">
+                          <div className="font-semibold text-ink flex items-center gap-1.5">
                             <User className="w-3.5 h-3.5 text-slate-400" />
                             <span>{loan.personName}</span>
                           </div>
@@ -579,7 +579,7 @@ export default function LoanManager({
 
                         {/* Wallet */}
                         <td className="py-3.5 px-4 whitespace-nowrap text-slate-600 dark:text-slate-300 text-[11px]">
-                          <span className="inline-flex items-center gap-1 bg-[#faf6f4] dark:bg-[#261f22] px-2 py-0.5 rounded-md font-medium">
+                          <span className="inline-flex items-center gap-1 bg-muted-surface px-2 py-0.5 rounded-md font-medium">
                             <WalletIcon className="w-3 h-3 text-slate-400" />
                             {getWalletName(loan.walletId)}
                           </span>
@@ -593,16 +593,16 @@ export default function LoanManager({
                         {/* Repaid Progress */}
                         <td className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">
                           <div className="flex justify-between items-center text-[11px] mb-1 font-medium">
-                            <span className="text-[#716164] dark:text-[#b0a2a5]">{t.loans.paidAmount}: {currencySymbol}{convertFromBase(loan.paidAmount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                            <span className="text-muted">{t.loans.paidAmount}: {currencySymbol}{convertFromBase(loan.paidAmount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                             <span className="font-bold text-slate-700 dark:text-slate-200">{percent}%</span>
                           </div>
-                          <div className="h-1.5 w-full bg-[#faf6f4] dark:bg-[#261f22] rounded-full overflow-hidden">
+                          <div className="h-1.5 w-full bg-muted-surface rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
                                 loan.status === 'completed'
                                   ? 'bg-emerald-500'
                                   : loan.type === 'lent'
-                                  ? 'bg-[#25867d]'
+                                  ? 'bg-brand'
                                   : 'bg-amber-500'
                               }`}
                               style={{ width: `${percent}%` }}
@@ -639,11 +639,11 @@ export default function LoanManager({
                               <CheckCircle2 className="w-3 h-3" /> {t.loans.statusCompleted}
                             </span>
                           ) : loan.status === 'partial' ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac]">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-soft text-brand-text">
                               <Clock className="w-3 h-3" /> {t.loans.statusPartial}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#faf6f4] dark:bg-[#261f22] text-slate-600 dark:text-slate-300">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-muted-surface text-slate-600 dark:text-slate-300">
                               <Clock className="w-3 h-3" /> {t.loans.statusPending}
                             </span>
                           )}
@@ -657,7 +657,7 @@ export default function LoanManager({
                               <button
                                 type="button"
                                 onClick={() => handleOpenRepaymentModal(loan)}
-                                className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac] hover:bg-[#d5e7df] dark:hover:bg-[#25867d]/30 transition-colors cursor-pointer"
+                                className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-brand-soft text-brand-text hover:bg-brand-soft transition-colors cursor-pointer"
                                 title={t.loans.addRepayment}
                               >
                                 {loan.type === 'lent' ? (language === 'mm' ? 'လက်ခံမည်' : 'Receive') : (language === 'mm' ? 'ဆပ်မည်' : 'Repay')}
@@ -668,7 +668,7 @@ export default function LoanManager({
                             <button
                               type="button"
                               onClick={() => handleOpenHistoryModal(loan)}
-                              className="p-1.5 text-slate-400 hover:text-[#25867d] dark:hover:text-[#4db6ac] rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-400 hover:text-brand-text rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                               title={t.loans.repaymentHistory}
                             >
                               <History className="w-4 h-4" />
@@ -703,7 +703,7 @@ export default function LoanManager({
             </div>
 
             {/* Mobile Cards View */}
-            <div className="md:hidden divide-y divide-[#ecdeda]/70 dark:divide-[#33292c]">
+            <div className="md:hidden divide-y divide-line/70">
               {filteredLoans.map((loan) => {
                 const overdue = checkIsOverdue(loan.dueDate, loan.status);
                 const percent = loan.amount > 0 ? Math.min(100, Math.round((loan.paidAmount / loan.amount) * 100)) : 0;
@@ -713,7 +713,7 @@ export default function LoanManager({
                     {/* Top Row: Person & Type */}
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h4 className="font-bold text-[#2b2024] dark:text-[#f5ece9] text-sm flex items-center gap-1.5">
+                        <h4 className="font-bold text-ink text-sm flex items-center gap-1.5">
                           <User className="w-3.5 h-3.5 text-slate-400" />
                           <span>{loan.personName}</span>
                         </h4>
@@ -735,10 +735,10 @@ export default function LoanManager({
                     </div>
 
                     {/* Middle Info: Amount & Progress */}
-                    <div className="bg-slate-50/80 dark:bg-slate-800/60 rounded-lg p-3 space-y-2 border border-[#ecdeda]/70 dark:border-[#33292c]">
+                    <div className="bg-slate-50/80 dark:bg-slate-800/60 rounded-lg p-3 space-y-2 border border-line/70">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#716164] dark:text-[#b0a2a5]">{t.loans.principalAmount}: {currencySymbol}{convertFromBase(loan.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-                        <span className="font-bold text-[#2b2024] dark:text-[#f5ece9]">
+                        <span className="text-muted">{t.loans.principalAmount}: {currencySymbol}{convertFromBase(loan.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                        <span className="font-bold text-ink">
                           {t.loans.remainingAmount}: {currencySymbol}{convertFromBase(loan.remainingAmount).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                         </span>
                       </div>
@@ -748,7 +748,7 @@ export default function LoanManager({
                             loan.status === 'completed'
                               ? 'bg-emerald-500'
                               : loan.type === 'lent'
-                              ? 'bg-[#25867d]'
+                              ? 'bg-brand'
                               : 'bg-amber-500'
                           }`}
                           style={{ width: `${percent}%` }}
@@ -781,7 +781,7 @@ export default function LoanManager({
                           <button
                             type="button"
                             onClick={() => handleOpenRepaymentModal(loan)}
-                            className="px-2.5 py-1 text-xs font-semibold rounded-md bg-[#25867d] text-white hover:bg-[#1d6b64] transition-colors cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-md bg-brand text-white hover:bg-brand-hover transition-colors cursor-pointer"
                           >
                             {loan.type === 'lent' ? (language === 'mm' ? 'လက်ခံမည်' : 'Receive') : (language === 'mm' ? 'ဆပ်မည်' : 'Repay')}
                           </button>
@@ -789,7 +789,7 @@ export default function LoanManager({
                         <button
                           type="button"
                           onClick={() => handleOpenHistoryModal(loan)}
-                          className="p-1.5 text-[#716164] dark:text-[#b0a2a5] hover:text-[#25867d] dark:hover:text-[#4db6ac] rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                          className="p-1.5 text-muted hover:text-brand-text rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                           title={t.loans.repaymentHistory}
                         >
                           <History className="w-4 h-4" />
@@ -797,7 +797,7 @@ export default function LoanManager({
                         <button
                           type="button"
                           onClick={() => handleOpenEditModal(loan)}
-                          className="p-1.5 text-[#716164] dark:text-[#b0a2a5] hover:text-slate-700 dark:hover:text-slate-200 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                          className="p-1.5 text-muted hover:text-slate-700 dark:hover:text-slate-200 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                           title={t.common.edit}
                         >
                           <Edit2 className="w-4 h-4" />
@@ -823,9 +823,9 @@ export default function LoanManager({
       {/* Add / Edit Loan Modal */}
       {isOpenLoanModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-[#fffdfc] dark:bg-[#1f191b] p-6 shadow-xl border border-[#ecdeda]/70 dark:border-[#33292c] animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-[#ecdeda]/70 dark:border-[#33292c]">
-              <h3 className="font-bold text-[#2b2024] dark:text-[#f5ece9] text-base">
+          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl border border-line/70 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-4 border-b border-line/70">
+              <h3 className="font-bold text-ink text-base">
                 {editingLoan ? t.loans.editLoan : t.loans.addLoan}
               </h3>
               <button
@@ -848,7 +848,7 @@ export default function LoanManager({
                     className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       loanType === 'lent'
                         ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 shadow-2xs'
-                        : 'border-[#ecdeda] dark:border-[#33292c] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        : 'border-line text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     <ArrowDownLeft className="w-3.5 h-3.5" />
@@ -860,7 +860,7 @@ export default function LoanManager({
                     className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       loanType === 'borrowed'
                         ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 shadow-2xs'
-                        : 'border-[#ecdeda] dark:border-[#33292c] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        : 'border-line text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -879,7 +879,7 @@ export default function LoanManager({
                   placeholder={t.loans.personPlaceholder}
                   value={personName}
                   onChange={(e) => setPersonName(e.target.value)}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
                   required
                 />
               </div>
@@ -895,7 +895,7 @@ export default function LoanManager({
                   placeholder="0.00"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
                   required
                 />
               </div>
@@ -927,7 +927,7 @@ export default function LoanManager({
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#25867d] cursor-pointer"
+                    className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand cursor-pointer"
                     required
                   />
                 </div>
@@ -939,7 +939,7 @@ export default function LoanManager({
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#25867d] cursor-pointer"
+                    className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand cursor-pointer"
                   />
                 </div>
               </div>
@@ -952,24 +952,24 @@ export default function LoanManager({
                   placeholder={t.common.note}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#25867d]"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand"
                 />
               </div>
 
               {/* Modal Actions */}
-              <div className="flex gap-2.5 pt-3 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
+              <div className="flex gap-2.5 pt-3 border-t border-line/70">
                 <button
                   type="button"
                   onClick={() => setIsOpenLoanModal(false)}
                   disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl border border-[#ecdeda] dark:border-[#33292c] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="flex-1 py-2 px-4 rounded-xl border border-line text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl bg-[#25867d] hover:bg-[#1d6b64] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>{isSubmitting ? t.common.saving : t.common.save}</span>
@@ -983,9 +983,9 @@ export default function LoanManager({
       {/* Repayment Modal */}
       {isOpenRepaymentModal && selectedLoanForRepayment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-[#fffdfc] dark:bg-[#1f191b] p-6 shadow-xl border border-[#ecdeda]/70 dark:border-[#33292c] animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#ecdeda]/70 dark:border-[#33292c]">
-              <h3 className="font-bold text-[#2b2024] dark:text-[#f5ece9] text-base">
+          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl border border-line/70 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-line/70">
+              <h3 className="font-bold text-ink text-base">
                 {t.loans.addRepayment}
               </h3>
               <button
@@ -998,14 +998,14 @@ export default function LoanManager({
             </div>
 
             {/* Quick Loan Card Banner */}
-            <div className="mt-4 bg-[#faf6f4] dark:bg-[#261f22]/60 border border-[#ecdeda] dark:border-[#33292c] rounded-xl p-3 space-y-1">
+            <div className="mt-4 bg-muted-surface/60 border border-line rounded-xl p-3 space-y-1">
               <div className="flex justify-between items-center text-xs">
                 <span className="font-semibold text-slate-800 dark:text-slate-100">{selectedLoanForRepayment.personName}</span>
-                <span className="text-[#716164] dark:text-[#b0a2a5]">{t.loans.principalAmount}: {baseCurrencySymbol}{selectedLoanForRepayment.amount.toLocaleString()}</span>
+                <span className="text-muted">{t.loans.principalAmount}: {baseCurrencySymbol}{selectedLoanForRepayment.amount.toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center text-xs pt-1 border-t border-slate-200/60 dark:border-slate-700">
                 <span className="text-slate-600 dark:text-slate-300">{t.loans.remainingAmount}:</span>
-                <span className="font-bold text-[#25867d] dark:text-[#4db6ac] text-sm">
+                <span className="font-bold text-brand-text text-sm">
                   {baseCurrencySymbol}{selectedLoanForRepayment.remainingAmount.toLocaleString()}
                 </span>
               </div>
@@ -1021,7 +1021,7 @@ export default function LoanManager({
                   <button
                     type="button"
                     onClick={() => setRepaymentAmount(selectedLoanForRepayment.remainingAmount.toString())}
-                    className="text-[11px] font-semibold text-[#25867d] dark:text-[#4db6ac] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-brand-text hover:underline cursor-pointer"
                   >
                     {language === 'mm' ? 'အပြည့်ဆပ်မည်' : 'Pay Full'}
                   </button>
@@ -1033,7 +1033,7 @@ export default function LoanManager({
                   value={repaymentAmount}
                   onChange={(e) => setRepaymentAmount(e.target.value)}
                   max={selectedLoanForRepayment.remainingAmount}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
                   required
                 />
               </div>
@@ -1064,7 +1064,7 @@ export default function LoanManager({
                   type="date"
                   value={repaymentDate}
                   onChange={(e) => setRepaymentDate(e.target.value)}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#25867d] cursor-pointer"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand cursor-pointer"
                   required
                 />
               </div>
@@ -1077,24 +1077,24 @@ export default function LoanManager({
                   placeholder={t.common.note}
                   value={repaymentNote}
                   onChange={(e) => setRepaymentNote(e.target.value)}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#25867d]"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand"
                 />
               </div>
 
               {/* Actions */}
-              <div className="flex gap-2.5 pt-3 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
+              <div className="flex gap-2.5 pt-3 border-t border-line/70">
                 <button
                   type="button"
                   onClick={() => setIsOpenRepaymentModal(false)}
                   disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl border border-[#ecdeda] dark:border-[#33292c] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="flex-1 py-2 px-4 rounded-xl border border-line text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl bg-[#25867d] hover:bg-[#1d6b64] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>{isSubmitting ? t.common.saving : selectedLoanForRepayment.type === 'lent' ? (language === 'mm' ? 'လက်ခံမည်' : 'Receive') : (language === 'mm' ? 'ဆပ်မည်' : 'Repay')}</span>
@@ -1108,11 +1108,11 @@ export default function LoanManager({
       {/* Repayment History Modal */}
       {isOpenHistoryModal && selectedLoanForHistory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-[#fffdfc] dark:bg-[#1f191b] p-6 shadow-xl border border-[#ecdeda]/70 dark:border-[#33292c] animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#ecdeda]/70 dark:border-[#33292c]">
+          <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl border border-line/70 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-line/70">
               <div>
-                <h3 className="font-bold text-[#2b2024] dark:text-[#f5ece9] text-base">{t.loans.repaymentHistory}</h3>
-                <p className="text-xs text-[#716164] dark:text-[#b0a2a5] mt-0.5">
+                <h3 className="font-bold text-ink text-base">{t.loans.repaymentHistory}</h3>
+                <p className="text-xs text-muted mt-0.5">
                   {selectedLoanForHistory.personName} ({selectedLoanForHistory.type === 'lent' ? t.dashboard.toReceive : t.dashboard.toPay})
                 </p>
               </div>
@@ -1135,10 +1135,10 @@ export default function LoanManager({
                 selectedLoanForHistory.repayments.map((rep) => (
                   <div
                     key={rep.id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#faf6f4] dark:bg-[#261f22]/60 border border-[#ecdeda]/70 dark:border-[#33292c] text-xs"
+                    className="flex items-center justify-between p-3 rounded-xl bg-muted-surface/60 border border-line/70 text-xs"
                   >
                     <div>
-                      <div className="font-bold text-[#2b2024] dark:text-[#f5ece9]">
+                      <div className="font-bold text-ink">
                         {currencySymbol}{convertFromBase(rep.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
                       <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
@@ -1149,7 +1149,7 @@ export default function LoanManager({
                         <span>{getWalletName(rep.walletId)}</span>
                       </div>
                       {rep.note && (
-                        <p className="text-[11px] text-[#716164] dark:text-[#b0a2a5] mt-1 italic">"{rep.note}"</p>
+                        <p className="text-[11px] text-muted mt-1 italic">"{rep.note}"</p>
                       )}
                     </div>
 
@@ -1166,11 +1166,11 @@ export default function LoanManager({
               )}
             </div>
 
-            <div className="mt-5 pt-3 border-t border-[#ecdeda]/70 dark:border-[#33292c] flex justify-end">
+            <div className="mt-5 pt-3 border-t border-line/70 flex justify-end">
               <button
                 type="button"
                 onClick={() => setIsOpenHistoryModal(false)}
-                className="py-2 px-4 rounded-xl bg-[#faf6f4] dark:bg-[#261f22] hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                className="py-2 px-4 rounded-xl bg-muted-surface hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
               >
                 {t.common.close}
               </button>
@@ -1182,19 +1182,19 @@ export default function LoanManager({
       {/* Delete Confirmation Modal */}
       {deletingLoanId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-[#fffdfc] dark:bg-[#1f191b] p-6 shadow-xl border border-[#ecdeda]/70 dark:border-[#33292c] text-center animate-in fade-in zoom-in-95 duration-150">
+          <div className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-xl border border-line/70 text-center animate-in fade-in zoom-in-95 duration-150">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 mx-auto mb-3">
               <Trash2 className="w-6 h-6" />
             </div>
-            <h4 className="font-bold text-[#2b2024] dark:text-[#f5ece9] text-base">{t.common.delete}?</h4>
-            <p className="text-xs text-[#716164] dark:text-[#b0a2a5] mt-1.5">
+            <h4 className="font-bold text-ink text-base">{t.common.delete}?</h4>
+            <p className="text-xs text-muted mt-1.5">
               {t.loans.deleteConfirm}
             </p>
             <div className="flex gap-2.5 mt-5">
               <button
                 type="button"
                 onClick={() => setDeletingLoanId(null)}
-                className="flex-1 py-2 px-4 rounded-xl border border-[#ecdeda] dark:border-[#33292c] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="flex-1 py-2 px-4 rounded-xl border border-line text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 {t.common.cancel}
               </button>

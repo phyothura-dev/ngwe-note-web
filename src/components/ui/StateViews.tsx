@@ -14,10 +14,10 @@ export function LoadingState({
       <div
         role="status"
         aria-live="polite"
-        className="min-h-screen bg-[#fff9f7] dark:bg-[#161213] flex flex-col items-center justify-center p-6 transition-colors"
+        className="min-h-screen bg-paper flex flex-col items-center justify-center p-6 transition-colors"
       >
-        <div className="flex items-center gap-2.5 text-[#716164] dark:text-[#b0a2a5] text-sm font-medium">
-          <RefreshCw className="w-5 h-5 animate-spin text-[#25867d] dark:text-[#4db6ac]" />
+        <div className="flex items-center gap-2.5 text-muted text-sm font-medium">
+          <RefreshCw className="w-5 h-5 animate-spin text-brand-text" />
           <span>{message}</span>
         </div>
       </div>
@@ -28,9 +28,9 @@ export function LoadingState({
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col items-center justify-center py-24 text-[#716164] dark:text-[#b0a2a5]"
+      className="flex flex-col items-center justify-center py-24 text-muted"
     >
-      <RefreshCw className="w-6 h-6 animate-spin text-[#25867d] dark:text-[#4db6ac] mb-2.5" />
+      <RefreshCw className="w-6 h-6 animate-spin text-brand-text mb-2.5" />
       <p className="text-xs font-medium">{message}</p>
     </div>
   );
@@ -48,13 +48,13 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-4 rounded-xl border border-dashed border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc]/80 dark:bg-[#1f191b]/60">
-      <div className="w-11 h-11 rounded-lg bg-[#faf6f4] dark:bg-[#261f22] text-[#716164] dark:text-[#b0a2a5] flex items-center justify-center mb-3 border border-[#ecdeda] dark:border-[#33292c]">
+    <div className="flex flex-col items-center justify-center text-center py-12 px-4 rounded-xl border border-dashed border-line bg-card/80">
+      <div className="w-11 h-11 rounded-lg bg-muted-surface text-muted flex items-center justify-center mb-3 border border-line">
         {icon || <Inbox className="w-5 h-5" />}
       </div>
-      <h3 className="font-serif-display text-base font-semibold text-[#2b2024] dark:text-[#f5ece9]">{title}</h3>
+      <h3 className="font-serif-display text-base font-semibold text-ink">{title}</h3>
       {description && (
-        <p className="mt-1 text-xs text-[#716164] dark:text-[#b0a2a5] max-w-sm leading-relaxed">
+        <p className="mt-1 text-xs text-muted max-w-sm leading-relaxed">
           {description}
         </p>
       )}
@@ -79,17 +79,17 @@ export function ErrorState({
   secondaryAction?: ReactNode;
 }) {
   return (
-    <div className="w-full max-w-2xl bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-6 sm:p-8 shadow-xs space-y-5">
-      <div className="flex items-center gap-3 pb-4 border-b border-[#ecdeda] dark:border-[#33292c]">
-        <div className="w-10 h-10 rounded-lg bg-[#fdecec] dark:bg-[#a63d40]/20 border border-[#f1d5d0] dark:border-[#a63d40]/40 flex items-center justify-center text-[#a63d40] dark:text-[#e57373] flex-shrink-0">
+    <div className="w-full max-w-2xl bg-card rounded-xl border border-line p-6 sm:p-8 shadow-xs space-y-5">
+      <div className="flex items-center gap-3 pb-4 border-b border-line">
+        <div className="w-10 h-10 rounded-lg bg-danger-soft border border-danger-border flex items-center justify-center text-danger-text flex-shrink-0">
           <AlertTriangle className="w-5 h-5" />
         </div>
         <div className="min-w-0">
-          <h2 className="font-serif-display text-lg font-semibold text-[#2b2024] dark:text-[#f5ece9]">
+          <h2 className="font-serif-display text-lg font-semibold text-ink">
             {title}
           </h2>
           {description && (
-            <p className="text-xs text-[#716164] dark:text-[#b0a2a5] font-medium mt-0.5">
+            <p className="text-xs text-muted font-medium mt-0.5">
               {description}
             </p>
           )}
@@ -99,7 +99,7 @@ export function ErrorState({
       {details}
 
       {(onRetry || secondaryAction) && (
-        <div className="flex flex-wrap gap-3 pt-4 border-t border-[#ecdeda] dark:border-[#33292c]">
+        <div className="flex flex-wrap gap-3 pt-4 border-t border-line">
           {onRetry && (
             <Button variant="primary" onClick={onRetry} className="flex-1">
               {retryLabel}
@@ -125,14 +125,14 @@ export function NotFoundState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-20 px-4">
-      <div className="w-14 h-14 rounded-xl bg-[#e4eeea] dark:bg-[#25867d]/20 border border-[#cde0d8] dark:border-[#25867d]/40 text-[#25867d] dark:text-[#4db6ac] flex items-center justify-center mb-4">
+      <div className="w-14 h-14 rounded-xl bg-brand-soft border border-brand-border text-brand-text flex items-center justify-center mb-4">
         <Compass className="w-7 h-7" />
       </div>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a63d40] dark:text-[#e57373] tabular-nums">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-danger-text tabular-nums">
         404
       </span>
-      <h2 className="mt-1.5 font-serif-display text-2xl font-semibold text-[#2b2024] dark:text-[#f5ece9]">{title}</h2>
-      <p className="mt-2 text-sm text-[#716164] dark:text-[#b0a2a5] max-w-md leading-relaxed">
+      <h2 className="mt-1.5 font-serif-display text-2xl font-semibold text-ink">{title}</h2>
+      <p className="mt-2 text-sm text-muted max-w-md leading-relaxed">
         {description}
       </p>
       <Button variant="primary" onClick={onBack} className="mt-6">

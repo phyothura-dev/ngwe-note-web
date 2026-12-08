@@ -94,9 +94,9 @@ export default function TransactionHistory({
       return <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 opacity-40 group-hover:opacity-100 transition-opacity" />;
     }
     return sortOrder === 'asc' ? (
-      <ArrowUp className="w-3.5 h-3.5 text-[#25867d]" />
+      <ArrowUp className="w-3.5 h-3.5 text-brand-text" />
     ) : (
-      <ArrowDown className="w-3.5 h-3.5 text-[#25867d]" />
+      <ArrowDown className="w-3.5 h-3.5 text-brand-text" />
     );
   };
 
@@ -107,7 +107,11 @@ export default function TransactionHistory({
     // search filter
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter((tx) => tx.title.toLowerCase().includes(q));
+      list = list.filter(
+        (tx) =>
+          tx.title.toLowerCase().includes(q) ||
+          (tx.note && tx.note.toLowerCase().includes(q))
+      );
     }
 
     // type filter
@@ -229,10 +233,10 @@ export default function TransactionHistory({
   return (
     <div className="space-y-6">
       {/* Search & Filter Header Container */}
-      <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-2xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 space-y-3.5 shadow-xs">
+      <div className="bg-card rounded-2xl border border-line p-4 sm:p-5 space-y-3.5 shadow-xs">
         {/* Title & Export Action Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 className="font-bold text-[#2b2024] dark:text-[#f5ece9] text-base">{t.transactions.title}</h3>
+          <h3 className="font-bold text-ink text-base">{t.transactions.title}</h3>
 
           <button
             id="btn-export-excel"
@@ -251,14 +255,14 @@ export default function TransactionHistory({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
           {/* Search */}
           <div className={`relative sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-5'}`}>
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-subtle" />
             <input
               id="tx-search-input"
               type="text"
               placeholder={t.common.search}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-9 pl-9 pr-3 bg-[#faf6f4] dark:bg-[#261f22] hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30 text-xs font-medium transition-all"
+              className="w-full h-9 pl-9 pr-3 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink placeholder:text-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all"
             />
           </div>
 
@@ -305,10 +309,10 @@ export default function TransactionHistory({
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 title="စတင်ရက်"
-                className="w-full h-9 min-w-0 px-2.5 bg-[#faf6f4] dark:bg-[#261f22] hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30 text-xs font-medium transition-all cursor-pointer"
+                className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
               />
             </div>
-            <span className="text-slate-300 dark:text-slate-600 text-xs font-semibold select-none flex-shrink-0">–</span>
+            <span className="text-subtle text-xs font-semibold select-none flex-shrink-0">–</span>
             <div className="relative flex-1 min-w-0">
               <input
                 id="tx-end-date"
@@ -316,7 +320,7 @@ export default function TransactionHistory({
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 title="ပြီးဆုံးရက်"
-                className="w-full h-9 min-w-0 px-2.5 bg-[#faf6f4] dark:bg-[#261f22] hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30 text-xs font-medium transition-all cursor-pointer"
+                className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
               />
             </div>
           </div>
@@ -324,18 +328,18 @@ export default function TransactionHistory({
       </div>
 
       {/* Transactions Data Table */}
-      <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-2xl border border-[#ecdeda] dark:border-[#33292c] overflow-hidden shadow-xs">
+      <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
         {filteredTransactions.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-20 px-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#faf6f4] dark:bg-[#261f22] text-slate-400 mb-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted-surface text-muted mb-4">
               <Clock className="w-6 h-6" />
             </div>
-            <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-base">{t.transactions.noTransactions}</h4>
+            <h4 className="font-semibold text-ink text-base">{t.transactions.noTransactions}</h4>
             {allTransactions.length > 0 && (
               <button
                 id="btn-reset-filters-empty-state"
                 onClick={handleClearFilters}
-                className="mt-4 rounded-lg border border-[#ecdeda] dark:border-[#33292c] px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="mt-4 rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink bg-card hover:bg-muted-surface transition-colors cursor-pointer"
               >
                 {t.common.clearFilters}
               </button>
@@ -347,10 +351,10 @@ export default function TransactionHistory({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#faf6f4] dark:bg-[#261f22] border-b border-[#ecdeda] dark:border-[#33292c] text-[11px] font-semibold tracking-wider text-[#716164] dark:text-[#b0a2a5] uppercase">
+                  <tr className="bg-muted-surface border-b border-line text-[11px] font-semibold tracking-wider text-muted uppercase">
                     <th
                       onClick={() => handleSort('type')}
-                      className="py-3.5 px-6 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3.5 px-6 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{t.transactions.typeLabel}</span>
@@ -359,7 +363,7 @@ export default function TransactionHistory({
                     </th>
                     <th
                       onClick={() => handleSort('title')}
-                      className="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3.5 px-4 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{t.common.title}</span>
@@ -368,7 +372,7 @@ export default function TransactionHistory({
                     </th>
                     <th
                       onClick={() => handleSort('category')}
-                      className="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3.5 px-4 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{t.common.category}</span>
@@ -378,7 +382,7 @@ export default function TransactionHistory({
                     {wallets.length > 0 && (
                       <th
                         onClick={() => handleSort('wallet')}
-                        className="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                        className="py-3.5 px-4 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                       >
                         <div className="flex items-center gap-1.5">
                           <span>{t.common.wallet}</span>
@@ -388,7 +392,7 @@ export default function TransactionHistory({
                     )}
                     <th
                       onClick={() => handleSort('date')}
-                      className="py-3.5 px-4 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3.5 px-4 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{t.common.date}</span>
@@ -397,7 +401,7 @@ export default function TransactionHistory({
                     </th>
                     <th
                       onClick={() => handleSort('amount')}
-                      className="py-3.5 px-6 text-right cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3.5 px-6 text-right cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center justify-end gap-1.5">
                         <span>{t.common.amount}</span>
@@ -406,48 +410,53 @@ export default function TransactionHistory({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ecdeda]/70 dark:divide-[#33292c]">
+                <tbody className="divide-y divide-line/70">
                   {paginatedTransactions.map((tx) => (
-                    <tr key={`${tx.type}-${tx.id}`} className="hover:bg-slate-50/40 dark:hover:bg-slate-800/40 transition-colors text-sm text-slate-700 dark:text-slate-300">
+                    <tr key={`${tx.type}-${tx.id}`} className="hover:bg-muted-surface/50 transition-colors text-sm text-ink">
                       <td className="py-4 px-6">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${
                           tx.type === 'income'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-[#059669] dark:text-emerald-400'
-                            : 'bg-rose-50 dark:bg-rose-950/60 text-[#DC2626] dark:text-rose-400'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-success-text'
+                            : 'bg-danger-soft text-danger-text'
                         }`}>
                           {tx.type === 'income' ? (
                             <>
-                              <ArrowUpRight className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
+                              <ArrowUpRight className="w-3.5 h-3.5 text-success-text" />
                               {t.transactions.incomeBadge}
                             </>
                           ) : (
                             <>
-                              <ArrowDownRight className="w-3.5 h-3.5 text-[#DC2626] dark:text-rose-400" />
+                              <ArrowDownRight className="w-3.5 h-3.5 text-danger-text" />
                               {t.transactions.expenseBadge}
                             </>
                           )}
                         </span>
                       </td>
-                      <td className="py-4 px-4 font-semibold text-[#2b2024] dark:text-[#f5ece9]">{tx.title}</td>
+                      <td className="py-4 px-4 font-semibold text-ink">
+                        <div>{tx.title}</div>
+                        {tx.note && (
+                          <p className="text-xs font-normal text-muted mt-0.5 line-clamp-1">{tx.note}</p>
+                        )}
+                      </td>
                       <td className="py-4 px-4">
-                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 bg-[#faf6f4] dark:bg-[#261f22] border border-slate-200/60 dark:border-slate-700 px-2 py-0.5 rounded">
+                        <span className="text-xs font-medium text-muted bg-muted-surface border border-line px-2 py-0.5 rounded">
                           {tx.category}
                         </span>
                       </td>
                       {wallets.length > 0 && (
                         <td className="py-4 px-4">
                           {getWalletName(tx.walletId) ? (
-                            <span className="text-[11px] font-medium bg-[#faf6f4] dark:bg-[#261f22] text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded border border-[#ecdeda] dark:border-[#33292c]">
+                            <span className="text-[11px] font-medium bg-muted-surface text-muted px-2 py-0.5 rounded border border-line">
                               {getWalletName(tx.walletId)}
                             </span>
                           ) : (
-                            <span className="text-slate-400 text-xs">-</span>
+                            <span className="text-subtle text-xs">-</span>
                           )}
                         </td>
                       )}
-                      <td className="py-4 px-4 text-xs text-[#716164] dark:text-[#b0a2a5]">{tx.date}</td>
-                      <td className={`py-4 px-6 text-right font-semibold ${
-                        tx.type === 'income' ? 'text-[#059669] dark:text-emerald-400' : 'text-[#DC2626] dark:text-rose-400'
+                      <td className="py-4 px-4 text-xs text-muted tabular-nums">{tx.date}</td>
+                      <td className={`py-4 px-6 text-right font-semibold tabular-nums ${
+                        tx.type === 'income' ? 'text-success-text' : 'text-danger-text'
                       }`}>
                         {tx.type === 'income' ? '+' : '-'}
                         {currencySymbol}
@@ -456,13 +465,13 @@ export default function TransactionHistory({
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-[#faf6f4] dark:bg-[#261f22] border-t-2 border-[#ecdeda] dark:border-[#33292c] font-semibold text-slate-800 dark:text-slate-100 text-sm">
+                <tfoot className="bg-muted-surface border-t-2 border-line font-semibold text-ink text-sm">
                   {typeFilter === 'income' && (
                     <tr>
                       <td colSpan={wallets.length > 0 ? 5 : 4} className="py-3.5 px-6">
                         {t.common.total} {t.transactions.incomeBadge} ({filteredTransactions.length} {t.common.recordsCount})
                       </td>
-                      <td className="py-3.5 px-6 text-right font-bold text-base text-[#059669] dark:text-emerald-400">
+                      <td className="py-3.5 px-6 text-right font-bold text-base text-success-text tabular-nums">
                         +{currencySymbol}{convertFromBase(totalIncome).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
                     </tr>
@@ -472,7 +481,7 @@ export default function TransactionHistory({
                       <td colSpan={wallets.length > 0 ? 5 : 4} className="py-3.5 px-6">
                         {t.common.total} {t.transactions.expenseBadge} ({filteredTransactions.length} {t.common.recordsCount})
                       </td>
-                      <td className="py-3.5 px-6 text-right font-bold text-base text-[#DC2626] dark:text-rose-400">
+                      <td className="py-3.5 px-6 text-right font-bold text-base text-danger-text tabular-nums">
                         -{currencySymbol}{convertFromBase(totalExpense).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
                     </tr>
@@ -481,19 +490,19 @@ export default function TransactionHistory({
                     <tr>
                       <td colSpan={wallets.length > 0 ? 5 : 4} className="py-3.5 px-6">
                         <div className="flex items-center gap-3.5 flex-wrap">
-                          <span className="font-bold text-[#2b2024] dark:text-[#f5ece9]">{t.common.total} ({filteredTransactions.length} {t.common.recordsCount}):</span>
-                          <span className="text-xs font-semibold text-[#059669] dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-100 dark:border-emerald-900">
+                          <span className="font-bold text-ink">{t.common.total} ({filteredTransactions.length} {t.common.recordsCount}):</span>
+                          <span className="text-xs font-semibold text-success-text bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-900">
                             {t.transactions.incomeBadge}: +{currencySymbol}{convertFromBase(totalIncome).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
-                          <span className="text-xs font-semibold text-[#DC2626] dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded border border-rose-100 dark:border-rose-900">
+                          <span className="text-xs font-semibold text-danger-text bg-danger-soft px-2 py-0.5 rounded border border-danger-border">
                             {t.transactions.expenseBadge}: -{currencySymbol}{convertFromBase(totalExpense).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                       </td>
                       <td className="py-3.5 px-6 text-right">
                         <div className="flex flex-col items-end">
-                          <span className="text-[10px] text-slate-400 font-medium">{language === 'mm' ? 'အသားတင်' : 'Net'}</span>
-                          <span className={`font-bold text-base ${netTotal >= 0 ? 'text-[#059669] dark:text-emerald-400' : 'text-[#DC2626] dark:text-rose-400'}`}>
+                          <span className="text-[10px] text-muted font-medium">{language === 'mm' ? 'အသားတင်' : 'Net'}</span>
+                          <span className={`font-bold text-base tabular-nums ${netTotal >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
                             {netTotal >= 0 ? '+' : '-'}{currencySymbol}{Math.abs(convertFromBase(netTotal)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
@@ -505,7 +514,7 @@ export default function TransactionHistory({
             </div>
 
             {/* Mobile Card List */}
-            <div className="md:hidden divide-y divide-[#ecdeda]/70 dark:divide-[#33292c]">
+            <div className="md:hidden divide-y divide-line/70">
               {paginatedTransactions.map((tx) => (
                 <div key={`${tx.type}-${tx.id}`} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
@@ -513,36 +522,39 @@ export default function TransactionHistory({
                       <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium ${
                           tx.type === 'income'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-[#059669] dark:text-emerald-400'
-                            : 'bg-rose-50 dark:bg-rose-950/60 text-[#DC2626] dark:text-rose-400'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-success-text'
+                            : 'bg-danger-soft text-danger-text'
                         }`}>
                           {tx.type === 'income' ? (
                             <>
-                              <ArrowUpRight className="w-3 h-3 text-[#059669] dark:text-emerald-400" />
+                              <ArrowUpRight className="w-3 h-3 text-success-text" />
                               {t.transactions.incomeBadge}
                             </>
                           ) : (
                             <>
-                              <ArrowDownRight className="w-3 h-3 text-[#DC2626] dark:text-rose-400" />
+                              <ArrowDownRight className="w-3 h-3 text-danger-text" />
                               {t.transactions.expenseBadge}
                             </>
                           )}
                         </span>
-                        <span className="text-slate-600 dark:text-slate-300 bg-[#faf6f4] dark:bg-[#261f22] px-2 py-0.5 rounded text-[11px] font-medium">
+                        <span className="text-muted bg-muted-surface px-2 py-0.5 rounded text-[11px] font-medium">
                           {tx.category}
                         </span>
                         {getWalletName(tx.walletId) && (
-                          <span className="text-slate-700 dark:text-slate-300 bg-[#faf6f4] dark:bg-[#261f22] px-2 py-0.5 rounded text-[11px] font-medium border border-slate-200/60 dark:border-slate-700">
+                          <span className="text-muted bg-muted-surface px-2 py-0.5 rounded text-[11px] font-medium border border-line">
                             {getWalletName(tx.walletId)}
                           </span>
                         )}
                       </div>
-                      <p className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm break-words">{tx.title}</p>
-                      <p className="text-slate-400 text-xs mt-0.5">{tx.date}</p>
+                      <p className="font-semibold text-ink text-sm break-words">{tx.title}</p>
+                      {tx.note && (
+                        <p className="text-xs text-muted mt-0.5 line-clamp-2 break-words">{tx.note}</p>
+                      )}
+                      <p className="text-subtle text-xs mt-0.5 tabular-nums">{tx.date}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <span className={`font-bold text-base ${
-                        tx.type === 'income' ? 'text-[#059669] dark:text-emerald-400' : 'text-[#DC2626] dark:text-rose-400'
+                      <span className={`font-bold text-base tabular-nums ${
+                        tx.type === 'income' ? 'text-success-text' : 'text-danger-text'
                       }`}>
                         {tx.type === 'income' ? '+' : '-'}
                         {currencySymbol}
@@ -554,40 +566,40 @@ export default function TransactionHistory({
               ))}
 
               {/* Mobile Total Footer */}
-              <div className="p-4 bg-[#faf6f4] dark:bg-[#261f22] border-t-2 border-[#ecdeda] dark:border-[#33292c] space-y-2 font-semibold text-xs">
+              <div className="p-4 bg-muted-surface border-t-2 border-line space-y-2 font-semibold text-xs">
                 {typeFilter === 'income' && (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-700 dark:text-slate-200">{t.common.total} {t.transactions.incomeBadge} ({filteredTransactions.length} {t.common.recordsCount}):</span>
-                    <span className="font-bold text-[#059669] dark:text-emerald-400 text-base">
+                    <span className="text-ink">{t.common.total} {t.transactions.incomeBadge} ({filteredTransactions.length} {t.common.recordsCount}):</span>
+                    <span className="font-bold text-success-text text-base tabular-nums">
                       +{currencySymbol}{convertFromBase(totalIncome).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 )}
                 {typeFilter === 'expense' && (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-700 dark:text-slate-200">{t.common.total} {t.transactions.expenseBadge} ({filteredTransactions.length} {t.common.recordsCount}):</span>
-                    <span className="font-bold text-[#DC2626] dark:text-rose-400 text-base">
+                    <span className="text-ink">{t.common.total} {t.transactions.expenseBadge} ({filteredTransactions.length} {t.common.recordsCount}):</span>
+                    <span className="font-bold text-danger-text text-base tabular-nums">
                       -{currencySymbol}{convertFromBase(totalExpense).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 )}
                 {typeFilter === 'all' && (
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                    <div className="flex items-center justify-between text-muted">
                       <span>{t.common.total} {t.transactions.incomeBadge}:</span>
-                      <span className="font-bold text-[#059669] dark:text-emerald-400">
+                      <span className="font-bold text-success-text tabular-nums">
                         +{currencySymbol}{convertFromBase(totalIncome).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                    <div className="flex items-center justify-between text-muted">
                       <span>{t.common.total} {t.transactions.expenseBadge}:</span>
-                      <span className="font-bold text-[#DC2626] dark:text-rose-400">
+                      <span className="font-bold text-danger-text tabular-nums">
                         -{currencySymbol}{convertFromBase(totalExpense).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-[#ecdeda] dark:border-[#33292c] text-sm font-bold">
-                      <span className="text-slate-800 dark:text-slate-100">{t.dashboard.netCashflow}:</span>
-                      <span className={netTotal >= 0 ? 'text-[#059669] dark:text-emerald-400' : 'text-[#DC2626] dark:text-rose-400'}>
+                    <div className="flex items-center justify-between pt-2 border-t border-line text-sm font-bold">
+                      <span className="text-ink">{t.dashboard.netCashflow}:</span>
+                      <span className={`tabular-nums ${netTotal >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
                         {netTotal >= 0 ? '+' : '-'}{currencySymbol}{Math.abs(convertFromBase(netTotal)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>

@@ -167,15 +167,15 @@ export default function Auth({ onShowToast }: AuthProps) {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#fff9f7] dark:bg-[#161213] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+    <div className="relative min-h-screen bg-paper flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
       <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
         <button
           id="btn-auth-lang-toggle"
           type="button"
           onClick={toggleLanguage}
-          className="flex h-9 items-center gap-1.5 rounded-md border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] px-3 text-xs font-semibold text-[#2b2024] dark:text-[#f5ece9] hover:bg-[#fdecec]/60 dark:hover:bg-[#261f22] shadow-2xs transition-colors cursor-pointer"
+          className="flex h-9 items-center gap-1.5 rounded-md border border-line bg-card px-3 text-xs font-semibold text-ink hover:bg-blush/60 shadow-2xs transition-colors cursor-pointer"
         >
-          <Languages className="h-3.5 w-3.5 text-[#25867d] dark:text-[#4db6ac]" />
+          <Languages className="h-3.5 w-3.5 text-brand-text" />
           <span>{language === 'mm' ? 'MM' : 'EN'}</span>
         </button>
       </div>
@@ -184,14 +184,14 @@ export default function Auth({ onShowToast }: AuthProps) {
         <img
           src="/logo.png"
           alt="Ngwe Note"
-          className="h-16 w-16 object-contain mb-4 drop-shadow-sm rounded-xl border border-[#ecdeda] dark:border-[#33292c]"
+          className="h-16 w-16 object-contain mb-4 drop-shadow-sm rounded-xl border border-line"
         />
-        <h2 className="font-serif-display text-center text-2xl sm:text-3xl font-semibold tracking-tight text-[#2b2024] dark:text-[#f5ece9]">
+        <h2 className="font-serif-display text-center text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
           {mode === 'signin' && t.auth.signInTitle}
           {mode === 'signup' && t.auth.signUpTitle}
           {mode === 'forgot' && t.auth.forgotTitle}
         </h2>
-        <p className="mt-2 text-center text-sm text-[#716164] dark:text-[#b0a2a5]">
+        <p className="mt-2 text-center text-sm text-muted">
           {mode === 'signin' && (
             <>
               {t.auth.orText}{' '}
@@ -201,7 +201,7 @@ export default function Auth({ onShowToast }: AuthProps) {
                   setMode('signup');
                   setForgotSent(false);
                 }}
-                className="font-semibold text-[#25867d] dark:text-[#4db6ac] hover:underline underline-offset-4 transition-colors cursor-pointer"
+                className="font-semibold text-brand-text hover:underline underline-offset-4 transition-colors cursor-pointer"
               >
                 {t.auth.createAccountLink}
               </button>
@@ -213,7 +213,7 @@ export default function Auth({ onShowToast }: AuthProps) {
               <button
                 id="link-to-signin"
                 onClick={() => setMode('signin')}
-                className="font-semibold text-[#25867d] dark:text-[#4db6ac] hover:underline underline-offset-4 transition-colors cursor-pointer"
+                className="font-semibold text-brand-text hover:underline underline-offset-4 transition-colors cursor-pointer"
               >
                 {t.auth.signInLink}
               </button>
@@ -226,7 +226,7 @@ export default function Auth({ onShowToast }: AuthProps) {
                 setMode('signin');
                 setForgotSent(false);
               }}
-              className="font-semibold text-[#25867d] hover:text-[#1d6b64] transition-colors cursor-pointer"
+              className="font-semibold text-brand-text hover:opacity-80 transition-opacity cursor-pointer"
             >
               {t.auth.backToSignIn}
             </button>
@@ -237,7 +237,7 @@ export default function Auth({ onShowToast }: AuthProps) {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <motion.div
           layout
-          className="bg-[#fffdfc] dark:bg-[#1f191b] py-8 px-6 border border-[#ecdeda] dark:border-[#33292c] rounded-xl sm:px-10 shadow-xs"
+          className="bg-card py-8 px-6 border border-line rounded-xl sm:px-10 shadow-xs"
         >
           {operationNotAllowedError && (
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl mb-6 text-xs text-amber-800 leading-relaxed space-y-2">
@@ -283,10 +283,10 @@ export default function Auth({ onShowToast }: AuthProps) {
 
           {mode === 'forgot' && forgotSent ? (
             <div className="text-center py-4">
-              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-emerald-50 text-[#059669] mb-4">
+              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-success-text mb-4">
                 <CheckCircle className="h-6 w-6" />
               </div>
-              <h3 className="text-base font-semibold text-[#2b2024] dark:text-[#f5ece9]">{t.auth.checkEmailTitle}</h3>
+              <h3 className="text-base font-semibold text-ink">{t.auth.checkEmailTitle}</h3>
               <p className="mt-2 text-sm text-slate-500 leading-relaxed">
                 {t.auth.checkEmailDesc} ({email})
               </p>
@@ -330,7 +330,7 @@ export default function Auth({ onShowToast }: AuthProps) {
                       placeholder={t.auth.fullNamePlaceholder}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors"
+                      className="block w-full pl-10 pr-3 py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
                     />
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export default function Auth({ onShowToast }: AuthProps) {
                     placeholder={t.auth.emailPlaceholder}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors"
+                    className="block w-full pl-10 pr-3 py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
                   />
                 </div>
               </div>
@@ -376,7 +376,7 @@ export default function Auth({ onShowToast }: AuthProps) {
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="block w-full pl-10 pr-10 py-2 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors"
+                      className="block w-full pl-10 pr-10 py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
                     />
                     <button
                       id="toggle-show-password"
@@ -400,7 +400,7 @@ export default function Auth({ onShowToast }: AuthProps) {
                         setMode('forgot');
                         setForgotSent(false);
                       }}
-                      className="font-medium text-[#25867d] hover:text-[#1d6b64] transition-colors cursor-pointer"
+                      className="font-medium text-brand-text hover:opacity-80 transition-opacity cursor-pointer"
                     >
                       {t.auth.forgotPasswordLink}
                     </button>
@@ -413,7 +413,7 @@ export default function Auth({ onShowToast }: AuthProps) {
                   id="btn-submit-auth"
                   type="submit"
                   disabled={loading}
-                  className="w-full flex justify-center py-2 px-4 rounded-lg text-sm font-medium text-white bg-[#25867d] hover:bg-[#1d6b64] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="w-full flex justify-center py-2 px-4 rounded-lg text-sm font-medium text-white bg-brand hover:bg-brand-hover focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   {loading ? (
                     <RefreshCw className="w-5 h-5 animate-spin" />
@@ -431,10 +431,10 @@ export default function Auth({ onShowToast }: AuthProps) {
                 <>
                   <div className="relative my-4">
                     <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                      <div className="w-full border-t border-[#ecdeda]/70 dark:border-[#33292c]"></div>
+                      <div className="w-full border-t border-line/70"></div>
                     </div>
                     <div className="relative flex justify-center text-[10px] uppercase tracking-wider">
-                      <span className="bg-[#fffdfc] dark:bg-[#1f191b] px-2 text-slate-400 font-medium">{t.auth.orContinueWith}</span>
+                      <span className="bg-card px-2 text-slate-400 font-medium">{t.auth.orContinueWith}</span>
                     </div>
                   </div>
 
@@ -443,9 +443,9 @@ export default function Auth({ onShowToast }: AuthProps) {
                     type="button"
                     disabled={loading}
                     onClick={handleGoogleSignIn}
-                    className="w-full flex items-center justify-center gap-2 py-2 px-4 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 focus:outline-none disabled:opacity-50 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-2 px-4 border border-line rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 bg-input hover:bg-slate-50 dark:hover:bg-slate-700 focus:outline-none disabled:opacity-50 transition-colors cursor-pointer"
                   >
-                    <Chrome className="w-4 h-4 text-[#25867d]" />
+                    <Chrome className="w-4 h-4 text-brand-text" />
                     {t.auth.googleSignIn}
                   </button>
                 </>

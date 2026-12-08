@@ -102,7 +102,7 @@ export default function TelegramConnectCard({
   };
 
   return (
-    <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs">
+    <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Left: Icon + Title + Status */}
         <div className="flex items-center gap-3 min-w-0">
@@ -110,7 +110,7 @@ export default function TelegramConnectCard({
             <Send className="w-4 h-4 text-sky-600 dark:text-sky-400" />
           </div>
           <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <h3 className="text-sm font-bold text-[#2b2024] dark:text-[#f5ece9] truncate">
+            <h3 className="text-sm font-bold text-ink truncate">
               {t.telegram.title}
             </h3>
             {isConnected ? (
@@ -119,7 +119,7 @@ export default function TelegramConnectCard({
                 {profile?.telegramUsername ? `@${profile.telegramUsername}` : t.telegram.connectedBadge}
               </span>
             ) : (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#faf6f4] dark:bg-[#261f22] text-slate-600 dark:text-slate-400">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted-surface text-slate-600 dark:text-slate-400">
                 {t.telegram.notConnectedBadge}
               </span>
             )}
@@ -144,10 +144,10 @@ export default function TelegramConnectCard({
                 <button
                   type="button"
                   onClick={() => handleCopy(`/link ${linkData.code}`, 'cmd')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#faf6f4] dark:bg-[#261f22] border border-[#ecdeda] dark:border-[#33292c] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted-surface border border-line text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                   title={t.telegram.copyCommand}
                 >
-                  <span className="font-mono font-bold tracking-wider text-[#2b2024] dark:text-[#f5ece9]">
+                  <span className="font-mono font-bold tracking-wider text-ink">
                     /link {linkData.code}
                   </span>
                   {copiedField === 'cmd' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
@@ -170,7 +170,7 @@ export default function TelegramConnectCard({
                 type="button"
                 onClick={handleGenerateCode}
                 disabled={isLoading}
-                className="p-2 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-[#716164] dark:text-[#b0a2a5] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-60"
+                className="p-2 rounded-lg border border-line text-muted hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-60"
                 title={t.telegram.newCode}
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />

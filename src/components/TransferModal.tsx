@@ -120,7 +120,7 @@ export default function TransferModal({
     >
       <form action={submitAction} className="p-5 space-y-4">
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
             {t.wallets.fromWallet} *
           </label>
           <CustomSelect
@@ -141,7 +141,7 @@ export default function TransferModal({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
             {t.wallets.toWallet} *
           </label>
           <CustomSelect
@@ -179,7 +179,7 @@ export default function TransferModal({
           className="cursor-pointer"
         />
 
-        <div className="flex gap-3 justify-end pt-3 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
+        <div className="flex gap-3 justify-end pt-3 border-t border-line/70">
           <Button variant="outline" onClick={onClose}>
             {t.common.cancel}
           </Button>

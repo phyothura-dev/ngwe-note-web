@@ -7,17 +7,34 @@
   --font-serif: "Fraunces", "Noto Sans Myanmar", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Warm Editorial Palette (Option A: Warm Paper + Deep Teal) */
+  /* Warm Editorial Palette (Light defaults; overridden in .dark) */
   --color-paper: #fff9f7;
   --color-card: #fffdfc;
   --color-muted-surface: #faf6f4;
+  --color-input: #ffffff;
   --color-blush: #fdecec;
   --color-ink: #2b2024;
   --color-muted: #716164;
+  --color-subtle: #9c8c8f;
   --color-line: #ecdeda;
+
+  /* Brand & Semantic Status */
   --color-teal: #25867d;
   --color-teal-hover: #1d6b64;
+  --color-brand: #25867d;
+  --color-brand-hover: #1d6b64;
+  --color-brand-text: #25867d;
+  --color-brand-soft: #e4eeea;
+  --color-brand-border: #cde0d8;
+
   --color-crimson: #a63d40;
+  --color-danger: #a63d40;
+  --color-danger-hover: #8e3033;
+  --color-danger-text: #a63d40;
+  --color-danger-soft: #fdecec;
+  --color-danger-border: #f1d5d0;
+
+  --color-success-text: #059669;
 }
 
 .dark {
@@ -25,10 +42,22 @@
   --color-paper: #161213;
   --color-card: #1f191b;
   --color-muted-surface: #261f22;
+  --color-input: #261f22;
   --color-blush: #2e1d20;
   --color-ink: #f5ece9;
   --color-muted: #b0a2a5;
+  --color-subtle: #7f7073;
   --color-line: #33292c;
+
+  --color-brand-text: #4db6ac;
+  --color-brand-soft: rgb(37 134 125 / 0.2);
+  --color-brand-border: rgb(37 134 125 / 0.4);
+
+  --color-danger-text: #e57373;
+  --color-danger-soft: rgb(166 61 64 / 0.2);
+  --color-danger-border: rgb(166 61 64 / 0.4);
+
+  --color-success-text: #34d399;
 }
 
 @layer utilities {

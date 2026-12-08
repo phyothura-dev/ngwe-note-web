@@ -80,14 +80,14 @@ export default function CustomSelect({
             : undefined
         }
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2 rounded-md border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#261f22] hover:bg-[#faf6f4] dark:hover:bg-[#2e2528] text-[#2b2024] dark:text-[#f5ece9] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/45 focus:border-[#25867d] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${sizeClasses} ${buttonClassName}`}
+        className={`w-full flex items-center justify-between gap-2 rounded-lg border border-line bg-input hover:bg-muted-surface text-ink font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus:border-brand disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${sizeClasses} ${buttonClassName}`}
       >
-        <span className={`truncate ${!selectedOption ? 'text-[#9c8c8f]' : ''}`}>
+        <span className={`truncate ${!selectedOption ? 'text-subtle' : ''}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-[#716164] dark:text-[#b0a2a5] flex-shrink-0 transition-transform duration-150 ${
-            isOpen ? 'rotate-180 text-[#25867d] dark:text-[#4db6ac]' : ''
+          className={`w-3.5 h-3.5 text-muted flex-shrink-0 transition-transform duration-150 ${
+            isOpen ? 'rotate-180 text-brand-text' : ''
           }`}
         />
       </button>
@@ -95,12 +95,12 @@ export default function CustomSelect({
       {isOpen && (
         <div
           role="listbox"
-          className={`absolute top-full mt-1.5 min-w-full w-max max-w-[280px] rounded-lg border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] shadow-lg py-1.5 z-50 max-h-60 overflow-y-auto scrollbar-thin animate-in fade-in zoom-in-95 duration-100 ${
+          className={`absolute top-full mt-1.5 min-w-full w-max max-w-[280px] rounded-lg border border-line bg-card shadow-lg py-1.5 z-50 max-h-60 overflow-y-auto scrollbar-thin animate-in fade-in zoom-in-95 duration-100 ${
             menuAlign === 'right' ? 'right-0' : 'left-0'
           }`}
         >
           {options.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-[#9c8c8f] text-center">—</div>
+            <div className="px-3 py-2 text-xs text-subtle text-center">—</div>
           ) : (
             options.map((opt) => {
               const isSelected = opt.value === value;
@@ -118,12 +118,12 @@ export default function CustomSelect({
                   }}
                   className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 text-left text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                     isSelected
-                      ? 'bg-[#e4eeea]/80 dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac] font-semibold'
-                      : 'text-[#2b2024] dark:text-[#f5ece9] hover:bg-[#faf6f4] dark:hover:bg-[#261f22] font-medium'
+                      ? 'bg-brand-soft text-brand-text font-semibold'
+                      : 'text-ink hover:bg-muted-surface font-medium'
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 flex-shrink-0 text-[#25867d] dark:text-[#4db6ac]" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 flex-shrink-0 text-brand-text" />}
                 </button>
               );
             })

@@ -47,21 +47,21 @@
       "name": "ဝင်ငွေအသစ် ထည့်မည်",
       "short_name": "ဝင်ငွေ",
       "description": "ဝင်ငွေအသစ် စာရင်းသွင်းမည်",
-      "url": "/?tab=incomes",
+      "url": "/#/incomes",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "ထွက်ငွေအသစ် ထည့်မည်",
       "short_name": "ထွက်ငွေ",
       "description": "ထွက်ငွေအသစ် စာရင်းသွင်းမည်",
-      "url": "/?tab=expenses",
+      "url": "/#/expenses",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "ငွေလွှဲမည်",
       "short_name": "ငွေလွှဲ",
       "description": "Wallet အချင်းချင်း ငွေလွှဲမည်",
-      "url": "/?tab=wallets",
+      "url": "/#/wallets",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

@@ -113,10 +113,10 @@ export default function CategoryManager({
   return (
     <div className="space-y-6">
       {/* main card */}
-      <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] overflow-hidden p-4 sm:p-5 shadow-2xs">
+      <div className="bg-card rounded-xl border border-line overflow-hidden p-4 sm:p-5 shadow-2xs">
 
         {/* toggle tabs */}
-        <div className="flex border-b border-[#ecdeda] dark:border-[#33292c] mb-6">
+        <div className="flex border-b border-line mb-6">
           <button
             id="tab-income-categories"
             onClick={() => {
@@ -125,8 +125,8 @@ export default function CategoryManager({
             }}
             className={`flex-1 sm:flex-initial pb-3 text-xs sm:text-sm font-medium border-b-2 px-3 sm:px-4 transition-all cursor-pointer text-center min-h-[40px] flex items-center justify-center ${
               activeType === 'income'
-                ? 'border-[#25867d] text-[#25867d] dark:text-[#4db6ac] font-semibold'
-                : 'border-transparent text-[#716164] dark:text-[#b0a2a5] hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'border-brand text-brand-text font-semibold'
+                : 'border-transparent text-muted hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
             {t.dashboard.incomeLabel}
@@ -139,8 +139,8 @@ export default function CategoryManager({
             }}
             className={`flex-1 sm:flex-initial pb-3 text-xs sm:text-sm font-medium border-b-2 px-3 sm:px-4 transition-all cursor-pointer text-center min-h-[40px] flex items-center justify-center ${
               activeType === 'expense'
-                ? 'border-[#25867d] text-[#25867d] dark:text-[#4db6ac] font-semibold'
-                : 'border-transparent text-[#716164] dark:text-[#b0a2a5] hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'border-brand text-brand-text font-semibold'
+                : 'border-transparent text-muted hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
             {t.dashboard.expenseLabel}
@@ -156,13 +156,13 @@ export default function CategoryManager({
             placeholder={t.categories.newCategoryPlaceholder}
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
-            className="flex-1 px-3.5 py-2.5 sm:py-2 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-base sm:text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors min-h-[42px] sm:min-h-0"
+            className="flex-1 px-3.5 py-2.5 sm:py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-base sm:text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors min-h-[42px] sm:min-h-0"
           />
           <button
             id="btn-add-category"
             type="submit"
             disabled={isAdding}
-            className="rounded-lg bg-[#25867d] px-4 py-2.5 sm:py-2 text-sm font-medium text-white hover:bg-[#1d6b64] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/30 flex-shrink-0 cursor-pointer min-h-[42px] sm:min-h-0 flex items-center justify-center gap-1.5"
+            className="rounded-lg bg-brand px-4 py-2.5 sm:py-2 text-sm font-medium text-white hover:bg-brand-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 flex-shrink-0 cursor-pointer min-h-[42px] sm:min-h-0 flex items-center justify-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{isAdding ? t.common.saving : t.common.add}</span>
@@ -184,7 +184,7 @@ export default function CategoryManager({
               {filteredCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between p-3 sm:p-3.5 bg-[#faf6f4] dark:bg-[#261f22]/60 border border-[#ecdeda] dark:border-[#33292c] rounded-lg transition-all"
+                  className="flex items-center justify-between p-3 sm:p-3.5 bg-muted-surface/60 border border-line rounded-lg transition-all"
                 >
                   {editingId === cat.id ? (
                     <div className="flex items-center gap-2 w-full">
@@ -194,7 +194,7 @@ export default function CategoryManager({
                         required
                         value={editingName}
                         onChange={(e) => setEditingName(e.target.value)}
-                        className="flex-1 px-3 py-1.5 border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] rounded-lg text-[#2b2024] dark:text-[#f5ece9] focus:outline-none focus:border-[#25867d] text-sm sm:text-xs focus:ring-1 focus:ring-[#25867d]/30 min-h-[38px] sm:min-h-0"
+                        className="flex-1 px-3 py-1.5 border border-line bg-card rounded-lg text-ink focus:outline-none focus:border-brand text-sm sm:text-xs focus:ring-1 focus:ring-brand/30 min-h-[38px] sm:min-h-0"
                       />
                       <button
                         id={`btn-save-rename-${cat.id}`}
@@ -247,14 +247,14 @@ export default function CategoryManager({
       {deletingId && (
         <div id="delete-category-confirm-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs animate-fade-in" onClick={() => setDeletingId(null)} />
-          <div className="relative bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl max-w-sm w-full p-6 border border-[#ecdeda] dark:border-[#33292c] flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950/60 text-[#DC2626] dark:text-rose-400">
+          <div className="relative bg-card rounded-xl max-w-sm w-full p-6 border border-line flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950/60 text-danger-text">
               <Trash2 className="w-5 h-5" />
             </div>
             
             <div>
-              <h3 className="text-base font-semibold text-[#2b2024] dark:text-[#f5ece9]">{t.categories.deleteConfirm}</h3>
-              <p className="text-xs text-[#716164] dark:text-[#b0a2a5] mt-1.5 leading-relaxed">
+              <h3 className="text-base font-semibold text-ink">{t.categories.deleteConfirm}</h3>
+              <p className="text-xs text-muted mt-1.5 leading-relaxed">
                 {language === 'mm' ? 'ဤခေါင်းစဉ်ကို ဖျက်ပစ်ပါမည်။' : 'This category will be permanently deleted.'}
               </p>
             </div>
@@ -263,14 +263,14 @@ export default function CategoryManager({
               <button
                 id="btn-delete-category-abort"
                 onClick={() => setDeletingId(null)}
-                className="flex-1 py-2 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="flex-1 py-2 rounded-lg border border-line text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 {t.common.cancel}
               </button>
               <button
                 id="btn-delete-category-confirm"
                 onClick={() => handleDeleteCategory(deletingId)}
-                className="flex-1 py-2 rounded-lg bg-[#DC2626] text-sm font-medium text-white hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                className="flex-1 py-2 rounded-lg bg-danger text-sm font-medium text-white hover:bg-danger-hover transition-colors cursor-pointer"
               >
                 {t.common.delete}
               </button>

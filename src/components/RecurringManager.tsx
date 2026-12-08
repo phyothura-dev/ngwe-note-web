@@ -81,7 +81,7 @@ export default function RecurringManager({
     if (dateStr < today) return { label: t.recurring.overdue, cls: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900' };
     if (dateStr === today) return { label: t.recurring.dueToday, cls: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900' };
     const diffDays = Math.ceil((new Date(dateStr + 'T00:00:00').getTime() - new Date(today + 'T00:00:00').getTime()) / 86400000);
-    if (diffDays <= 7) return { label: t.recurring.dueSoon, cls: 'bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac] border-[#cde0d8] dark:border-[#25867d]/40' };
+    if (diffDays <= 7) return { label: t.recurring.dueSoon, cls: 'bg-brand-soft text-brand-text border-brand-border' };
     return null;
   };
 
@@ -202,12 +202,12 @@ export default function RecurringManager({
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-lg font-bold text-[#2b2024] dark:text-[#f5ece9]">{t.recurring.title}</h2>
+        <h2 className="text-lg font-bold text-ink">{t.recurring.title}</h2>
         <button
           id="btn-add-recurring"
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25867d] hover:bg-[#1d6b64] px-4 py-2.5 text-xs font-semibold text-white transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/30 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand hover:bg-brand-hover px-4 py-2.5 text-xs font-semibold text-white transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{t.recurring.addRecurring}</span>
@@ -216,28 +216,28 @@ export default function RecurringManager({
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-5 shadow-xs">
-          <p className="text-xs font-semibold text-[#716164] dark:text-[#b0a2a5]">{t.recurring.monthlyIncome}</p>
+        <div className="rounded-2xl border border-line bg-card p-5 shadow-xs">
+          <p className="text-xs font-semibold text-muted">{t.recurring.monthlyIncome}</p>
           <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">+{formatAmount(summary.monthlyIncome)}</p>
         </div>
-        <div className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-5 shadow-xs">
-          <p className="text-xs font-semibold text-[#716164] dark:text-[#b0a2a5]">{t.recurring.monthlyBills}</p>
+        <div className="rounded-2xl border border-line bg-card p-5 shadow-xs">
+          <p className="text-xs font-semibold text-muted">{t.recurring.monthlyBills}</p>
           <p className="mt-2 text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums">-{formatAmount(summary.monthlyBills)}</p>
         </div>
-        <div className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-5 shadow-xs">
-          <p className="text-xs font-semibold text-[#716164] dark:text-[#b0a2a5]">{t.recurring.activeCount}</p>
-          <p className="mt-2 text-2xl font-bold text-[#2b2024] dark:text-[#f5ece9] tabular-nums">{summary.activeCount}</p>
+        <div className="rounded-2xl border border-line bg-card p-5 shadow-xs">
+          <p className="text-xs font-semibold text-muted">{t.recurring.activeCount}</p>
+          <p className="mt-2 text-2xl font-bold text-ink tabular-nums">{summary.activeCount}</p>
         </div>
       </div>
 
       {/* List */}
       {sortedItems.length === 0 ? (
-        <div className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-12 text-center shadow-xs">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#25867d] dark:text-[#4db6ac] flex items-center justify-center mb-3">
+        <div className="rounded-2xl border border-line bg-card p-12 text-center shadow-xs">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-brand-soft text-brand-text flex items-center justify-center mb-3">
             <Repeat className="w-6 h-6" />
           </div>
-          <h3 className="text-sm font-bold text-[#2b2024] dark:text-[#f5ece9]">{t.recurring.noRecurring}</h3>
-          <p className="mt-1 text-xs text-[#716164] dark:text-[#b0a2a5] max-w-sm mx-auto">{t.recurring.noRecurringDesc}</p>
+          <h3 className="text-sm font-bold text-ink">{t.recurring.noRecurring}</h3>
+          <p className="mt-1 text-xs text-muted max-w-sm mx-auto">{t.recurring.noRecurringDesc}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -246,7 +246,7 @@ export default function RecurringManager({
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                className={`rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                   !item.isActive ? 'opacity-60' : ''
                 }`}
               >
@@ -261,12 +261,12 @@ export default function RecurringManager({
                     >
                       {item.type === 'income' ? t.dashboard.incomeLabel : t.dashboard.expenseLabel}
                     </span>
-                    <h3 className="text-sm font-bold text-[#2b2024] dark:text-[#f5ece9] truncate">{item.title}</h3>
-                    <span className="px-2 py-0.5 rounded-md bg-[#faf6f4] dark:bg-[#261f22] text-slate-600 dark:text-slate-300 text-[11px] font-medium">
+                    <h3 className="text-sm font-bold text-ink truncate">{item.title}</h3>
+                    <span className="px-2 py-0.5 rounded-md bg-muted-surface text-slate-600 dark:text-slate-300 text-[11px] font-medium">
                       {getFrequencyLabel(item.frequency)}
                     </span>
                     {!item.isActive && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#faf6f4] dark:bg-[#261f22] text-slate-500 text-[11px] font-medium">
+                      <span className="px-2 py-0.5 rounded-md bg-muted-surface text-slate-500 text-[11px] font-medium">
                         {t.recurring.paused}
                       </span>
                     )}
@@ -276,7 +276,7 @@ export default function RecurringManager({
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-[#716164] dark:text-[#b0a2a5] flex-wrap">
+                  <div className="flex items-center gap-3 text-xs text-muted flex-wrap">
                     <span>{item.category}</span>
                     <span className="hidden sm:inline">•</span>
                     <span>{getWalletName(item.walletId)}</span>
@@ -304,7 +304,7 @@ export default function RecurringManager({
                         type="button"
                         onClick={() => handleRecordNow(item)}
                         disabled={recordingId === item.id}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#e4eeea] dark:bg-[#25867d]/20 hover:bg-[#d5e7df] dark:hover:bg-[#25867d]/30 text-[#1d6b64] dark:text-[#4db6ac] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-soft hover:bg-brand-soft text-brand-text text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{t.recurring.recordNow}</span>
@@ -321,7 +321,7 @@ export default function RecurringManager({
                     <button
                       type="button"
                       onClick={() => openEditModal(item)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-[#25867d] dark:hover:text-[#4db6ac] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="p-2 rounded-lg text-slate-400 hover:text-brand-text hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -343,9 +343,9 @@ export default function RecurringManager({
       {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-[#ecdeda]/70 dark:border-[#33292c]">
-              <h3 className="text-base font-bold text-[#2b2024] dark:text-[#f5ece9]">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-line/70">
+              <h3 className="text-base font-bold text-ink">
                 {editingItem ? t.recurring.editRecurring : t.recurring.addRecurring}
               </h3>
               <button
@@ -359,7 +359,7 @@ export default function RecurringManager({
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               {/* Type Toggle */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#faf6f4] dark:bg-[#261f22]">
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-muted-surface">
                 <button
                   type="button"
                   onClick={() => {
@@ -369,7 +369,7 @@ export default function RecurringManager({
                   }}
                   className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     type === 'expense'
-                      ? 'bg-[#fffdfc] dark:bg-[#1f191b] text-rose-600 dark:text-rose-400 shadow-2xs'
+                      ? 'bg-card text-rose-600 dark:text-rose-400 shadow-2xs'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -384,7 +384,7 @@ export default function RecurringManager({
                   }}
                   className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     type === 'income'
-                      ? 'bg-[#fffdfc] dark:bg-[#1f191b] text-emerald-600 dark:text-emerald-400 shadow-2xs'
+                      ? 'bg-card text-emerald-600 dark:text-emerald-400 shadow-2xs'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -393,7 +393,7 @@ export default function RecurringManager({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                   {t.common.title} *
                 </label>
                 <input
@@ -402,13 +402,13 @@ export default function RecurringManager({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={type === 'income' ? t.records.titlePlaceholderIncome : t.records.titlePlaceholderExpense}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-sm text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-sm text-ink bg-input focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                     {t.common.amount} ({baseCurrencySymbol.trim()}) *
                   </label>
                   <input
@@ -419,11 +419,11 @@ export default function RecurringManager({
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="0"
-                    className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-sm text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30"
+                    className="w-full h-10 px-3 border border-line rounded-lg text-sm text-ink bg-input focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                     {t.common.category} *
                   </label>
                   <CustomSelect
@@ -436,7 +436,7 @@ export default function RecurringManager({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                     {t.recurring.frequency} *
                   </label>
                   <CustomSelect
@@ -450,7 +450,7 @@ export default function RecurringManager({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                     {t.recurring.nextDueDate} *
                   </label>
                   <input
@@ -458,14 +458,14 @@ export default function RecurringManager({
                     required
                     value={nextDueDate}
                     onChange={(e) => setNextDueDate(e.target.value)}
-                    className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-sm text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 focus:outline-none focus:border-[#25867d] cursor-pointer"
+                    className="w-full h-10 px-3 border border-line rounded-lg text-sm text-ink bg-input focus:outline-none focus:border-brand cursor-pointer"
                   />
                 </div>
               </div>
 
               {wallets.length > 0 && (
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                     {t.common.wallet} *
                   </label>
                   <CustomSelect
@@ -477,7 +477,7 @@ export default function RecurringManager({
               )}
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
                   {t.common.note}
                 </label>
                 <input
@@ -485,22 +485,22 @@ export default function RecurringManager({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={t.records.notePlaceholder}
-                  className="w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-sm text-[#2b2024] dark:text-[#f5ece9] bg-white dark:bg-slate-800 focus:outline-none focus:border-[#25867d]"
+                  className="w-full h-10 px-3 border border-line rounded-lg text-sm text-ink bg-input focus:outline-none focus:border-brand"
                 />
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-line/70">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 rounded-lg bg-[#25867d] hover:bg-[#1d6b64] text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? t.common.saving : t.common.save}
                 </button>
@@ -513,13 +513,13 @@ export default function RecurringManager({
       {/* Delete Confirmation Modal */}
       {deletingId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-6 shadow-xl space-y-4">
-            <p className="text-sm font-semibold text-[#2b2024] dark:text-[#f5ece9]">{t.recurring.deleteConfirm}</p>
+          <div className="w-full max-w-sm rounded-2xl border border-line bg-card p-6 shadow-xl space-y-4">
+            <p className="text-sm font-semibold text-ink">{t.recurring.deleteConfirm}</p>
             <div className="flex gap-2.5 justify-end">
               <button
                 type="button"
                 onClick={() => setDeletingId(null)}
-                className="px-4 py-2 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 {t.common.cancel}
               </button>

@@ -225,14 +225,14 @@ export default function ProfileManager({
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       {/* Settings Tabs */}
-      <div className="flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900 p-1 rounded-xl border border-[#ecdeda] dark:border-[#33292c]">
+      <div className="flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900 p-1 rounded-xl border border-line">
         <button
           id="tab-settings-profile"
           type="button"
           onClick={() => setActiveTab('profile')}
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeTab === 'profile'
-              ? 'bg-white dark:bg-slate-800 text-[#25867d] dark:text-[#4db6ac] shadow-2xs'
+              ? 'bg-input text-brand-text shadow-2xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
@@ -245,7 +245,7 @@ export default function ProfileManager({
           onClick={() => setActiveTab('preferences')}
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeTab === 'preferences'
-              ? 'bg-white dark:bg-slate-800 text-[#25867d] dark:text-[#4db6ac] shadow-2xs'
+              ? 'bg-input text-brand-text shadow-2xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
@@ -257,12 +257,12 @@ export default function ProfileManager({
       {activeTab === 'preferences' && (
         <div className="space-y-5">
           {/* Language Selector Card */}
-          <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs">
+          <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs">
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-[#e4eeea] dark:bg-[#25867d]/20 border border-[#cde0d8] dark:border-[#25867d]/40 flex items-center justify-center flex-shrink-0">
-                <Languages className="w-4 h-4 text-[#25867d] dark:text-[#4db6ac]" />
+              <div className="w-8 h-8 rounded-lg bg-brand-soft border border-brand-border flex items-center justify-center flex-shrink-0">
+                <Languages className="w-4 h-4 text-brand-text" />
               </div>
-              <h3 className="text-sm font-bold text-[#2b2024] dark:text-[#f5ece9]">{t.profile.languageTitle}</h3>
+              <h3 className="text-sm font-bold text-ink">{t.profile.languageTitle}</h3>
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {[
@@ -278,8 +278,8 @@ export default function ProfileManager({
                     onClick={() => setLanguage(option.id)}
                     className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-[#25867d] bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac] shadow-2xs ring-1 ring-[#25867d]/25'
-                        : 'border-[#ecdeda] dark:border-[#33292c] bg-slate-50/50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'border-brand bg-brand-soft text-brand-text shadow-2xs ring-1 ring-brand/25'
+                        : 'border-line bg-muted-surface/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span className="text-base leading-none">{option.flag}</span>
@@ -292,8 +292,8 @@ export default function ProfileManager({
 
           {/* Theme Appearance Card */}
           {onChangeTheme && (
-            <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs">
-              <h3 className="text-sm font-bold text-[#2b2024] dark:text-[#f5ece9] mb-3">{t.profile.themeTitle}</h3>
+            <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs">
+              <h3 className="text-sm font-bold text-ink mb-3">{t.profile.themeTitle}</h3>
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                 {[
                   { id: 'light' as ThemeMode, label: t.profile.themeLight, icon: Sun },
@@ -310,11 +310,11 @@ export default function ProfileManager({
                       onClick={() => onChangeTheme(option.id)}
                       className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                         isSelected
-                          ? 'border-[#25867d] bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#1d6b64] dark:text-[#4db6ac] shadow-2xs ring-1 ring-[#25867d]/25'
-                          : 'border-[#ecdeda] dark:border-[#33292c] bg-slate-50/50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'border-brand bg-brand-soft text-brand-text shadow-2xs ring-1 ring-brand/25'
+                          : 'border-line bg-muted-surface/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <IconComp className={`w-4 h-4 ${isSelected ? 'text-[#25867d] dark:text-[#4db6ac]' : 'text-slate-400 dark:text-slate-500'}`} />
+                      <IconComp className={`w-4 h-4 ${isSelected ? 'text-brand-text' : 'text-slate-400 dark:text-slate-500'}`} />
                       <span>{option.label}</span>
                     </button>
                   );
@@ -326,14 +326,14 @@ export default function ProfileManager({
           {/* Multi-Currency Card */}
           <form
             onSubmit={handleSaveCurrency}
-            className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs space-y-4"
+            className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center flex-shrink-0">
                   <Coins className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 </div>
-                <h3 className="text-sm font-bold text-[#2b2024] dark:text-[#f5ece9]">{t.profile.currencyTitle}</h3>
+                <h3 className="text-sm font-bold text-ink">{t.profile.currencyTitle}</h3>
               </div>
 
               <div className="flex items-center gap-3">
@@ -342,7 +342,7 @@ export default function ProfileManager({
                   type="button"
                   onClick={handleSyncLiveRates}
                   disabled={isSyncingRates}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#25867d] dark:text-[#4db6ac] hover:text-[#1d6b64] dark:hover:text-[#4db6ac] transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-text hover:opacity-80 transition-opacity cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3 h-3 ${isSyncingRates ? 'animate-spin' : ''}`} />
                   {language === 'mm' ? 'Live နှုန်းထားရယူမည်' : 'Sync Live'}
@@ -350,7 +350,7 @@ export default function ProfileManager({
                 <button
                   type="button"
                   onClick={handleResetRates}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#716164] dark:text-[#b0a2a5] hover:text-[#25867d] dark:hover:text-[#4db6ac] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-brand-text transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   {t.profile.resetRates}
@@ -360,7 +360,7 @@ export default function ProfileManager({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
                   {t.profile.baseCurrency}
                 </label>
                 <CustomSelect
@@ -375,7 +375,7 @@ export default function ProfileManager({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
                   {t.profile.displayCurrency}
                 </label>
                 <CustomSelect
@@ -391,12 +391,12 @@ export default function ProfileManager({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#716164] dark:text-[#b0a2a5] mb-2">
+              <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-2">
                 {t.profile.exchangeRates}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {CURRENCY_LIST.filter((c) => c.code !== 'MMK').map((c) => (
-                  <div key={c.code} className="flex items-center gap-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] bg-[#faf6f4] dark:bg-[#261f22]/60 px-2.5 py-1.5">
+                  <div key={c.code} className="flex items-center gap-1.5 rounded-lg border border-line bg-muted-surface/60 px-2.5 py-1.5">
                     <span className="text-xs font-bold text-slate-600 dark:text-slate-300 w-9 flex-shrink-0">{c.code}</span>
                     <input
                       type="number"
@@ -406,7 +406,7 @@ export default function ProfileManager({
                       onChange={(e) =>
                         setRatesForm((prev) => ({ ...prev, [c.code]: e.target.value }))
                       }
-                      className="w-full bg-transparent text-right text-xs font-semibold text-[#2b2024] dark:text-[#f5ece9] focus:outline-none"
+                      className="w-full bg-transparent text-right text-xs font-semibold text-ink focus:outline-none"
                       required
                     />
                   </div>
@@ -414,12 +414,12 @@ export default function ProfileManager({
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
+            <div className="flex justify-end pt-2 border-t border-line/70">
               <button
                 id="btn-save-currency"
                 type="submit"
                 disabled={isSavingCurrency}
-                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-[#25867d] text-xs font-semibold text-white hover:bg-[#1d6b64] transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-brand text-xs font-semibold text-white hover:bg-brand-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 {isSavingCurrency ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : null}
                 {t.profile.saveCurrency}
@@ -434,12 +434,12 @@ export default function ProfileManager({
 
       {/* profile form */}
       {activeTab === 'profile' && (
-      <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl border border-[#ecdeda] dark:border-[#33292c] p-4 sm:p-5 shadow-2xs">
+      <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs">
 
         <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
           {/* avatar picker */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-3">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">
               {t.profile.avatarLabel}
             </label>
             <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
@@ -449,7 +449,7 @@ export default function ProfileManager({
                   src={photoURL || `https://api.dicebear.com/10.x/micah/svg?seed=${encodeURIComponent(fullName || 'User')}`}
                   referrerPolicy="no-referrer"
                   alt="Current profile"
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-[#cde0d8] dark:border-slate-700 bg-[#faf6f4] dark:bg-[#261f22] object-cover flex-shrink-0 shadow-xs"
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-brand-border bg-muted-surface object-cover flex-shrink-0 shadow-xs"
                 />
               </div>
 
@@ -463,14 +463,14 @@ export default function ProfileManager({
                         key={preset}
                         type="button"
                         onClick={() => setPhotoURL(preset)}
-                        className={`relative rounded-full overflow-hidden border-2 w-10 h-10 hover:opacity-90 transition-all cursor-pointer bg-[#faf6f4] dark:bg-[#261f22] ${
-                          isSelected ? 'border-[#25867d] scale-105 shadow-xs ring-2 ring-[#cde0d8] dark:ring-[#25867d]/40' : 'border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600'
+                        className={`relative rounded-full overflow-hidden border-2 w-10 h-10 hover:opacity-90 transition-all cursor-pointer bg-muted-surface ${
+                          isSelected ? 'border-brand scale-105 shadow-xs ring-2 ring-brand-border' : 'border-line hover:border-muted'
                         }`}
                         title="Micah ပုံစံ ရွေးချယ်ရန်"
                       >
                         <img src={preset} alt="preset" referrerPolicy="no-referrer" className="object-cover w-full h-full" />
                         {isSelected && (
-                          <div className="absolute inset-0 bg-[#25867d]/25 flex items-center justify-center">
+                          <div className="absolute inset-0 bg-brand/25 flex items-center justify-center">
                             <Check className="w-4 h-4 text-white font-bold" />
                           </div>
                         )}
@@ -482,7 +482,7 @@ export default function ProfileManager({
                     id="btn-random-micah-avatar"
                     type="button"
                     onClick={handleRandomizeAvatar}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-dashed border-[#25867d]/50 dark:border-[#4db6ac]/40 hover:border-[#25867d] bg-[#e4eeea]/60 dark:bg-[#25867d]/15 hover:bg-[#e4eeea] dark:hover:bg-[#25867d]/25 text-[#25867d] dark:text-[#4db6ac] text-xs font-medium transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-dashed border-brand-border hover:border-brand bg-brand-soft hover:opacity-90 text-brand-text text-xs font-medium transition-colors cursor-pointer"
                     title="DiceBear Micah ကျပန်းပုံစံ အသစ်ထုတ်ရန်"
                   >
                     <Dices className="w-3.5 h-3.5" />
@@ -493,13 +493,13 @@ export default function ProfileManager({
             </div>
           </div>
 
-          <hr className="border-[#ecdeda]/70 dark:border-[#33292c]" />
+          <hr className="border-line/70" />
 
           {/* form details */}
           <div className="space-y-4">
             {/* full name */}
             <div>
-              <label htmlFor="p-fullName" className="block text-[11px] font-semibold uppercase tracking-wide text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+              <label htmlFor="p-fullName" className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
                 {t.profile.fullNameLabel}
               </label>
               <div className="relative">
@@ -511,7 +511,7 @@ export default function ProfileManager({
                   placeholder={t.profile.fullNamePlaceholder}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-2.5 sm:py-2 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-base sm:text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors"
+                  className="block w-full pl-10 pr-3 py-2.5 sm:py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-base sm:text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
                 />
               </div>
             </div>
@@ -519,7 +519,7 @@ export default function ProfileManager({
             <div>
               {/* monthly income goal */}
               <div>
-                <label htmlFor="p-monthlyGoal" className="block text-[11px] font-semibold uppercase tracking-wide text-[#716164] dark:text-[#b0a2a5] mb-1.5">
+                <label htmlFor="p-monthlyGoal" className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
                   {t.profile.monthlyGoalLabel}
                 </label>
                 <div className="relative">
@@ -530,19 +530,19 @@ export default function ProfileManager({
                     placeholder={t.profile.monthlyGoalPlaceholder}
                     value={monthlyGoal}
                     onChange={(e) => setMonthlyGoal(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2.5 sm:py-2 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-base sm:text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors"
+                    className="block w-full pl-10 pr-3 py-2.5 sm:py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-base sm:text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex justify-end pt-4 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
+          <div className="flex justify-end pt-4 border-t border-line/70">
             <button
               id="btn-save-profile"
               type="submit"
               disabled={isSaving}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#25867d] text-sm font-medium text-white hover:bg-[#1d6b64] transition-colors flex items-center justify-center gap-1.5 focus:outline-none cursor-pointer min-h-[44px]"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-brand text-sm font-medium text-white hover:bg-brand-hover transition-colors flex items-center justify-center gap-1.5 focus:outline-none cursor-pointer min-h-[44px]"
             >
               {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
               {t.profile.saveProfile}

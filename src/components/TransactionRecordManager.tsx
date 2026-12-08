@@ -8,7 +8,6 @@ import {
   Edit3,
   Calendar,
   AlertTriangle,
-  X,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -20,6 +19,7 @@ import { Category, UserProfile, Wallet, getWalletLabel } from '../types';
 import { getLocalDateString, getCurrentMonthRange } from '../utils/finance';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
+import { Modal, Input, Button } from './ui';
 import CustomSelect from './CustomSelect';
 import Pagination from './Pagination';
 
@@ -86,10 +86,10 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
     toastSuccessEdit: t.records.editSuccess,
     toastSuccessDelete: t.records.deleteSuccess,
     sign: isIncome ? '+' : '-',
-    textColor: isIncome ? 'text-[#059669]' : 'text-[#DC2626]',
+    textColor: isIncome ? 'text-success-text' : 'text-danger-text',
     badgeClass: isIncome
-      ? 'bg-emerald-50 dark:bg-emerald-950/60 text-[#059669] dark:text-emerald-400'
-      : 'bg-rose-50 dark:bg-rose-950/60 text-[#DC2626] dark:text-rose-400',
+      ? 'bg-emerald-50 dark:bg-emerald-950/60 text-success-text'
+      : 'bg-danger-soft text-danger-text',
     placeholderTitle: isIncome ? t.records.titlePlaceholderIncome : t.records.titlePlaceholderExpense,
   };
 
@@ -121,6 +121,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
   const [category, setCategory] = useState('');
   const [walletId, setWalletId] = useState('');
   const [date, setDate] = useState(getLocalDateString());
+  const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // delete confirmation state
@@ -140,15 +141,16 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
     category: string;
     walletId: string;
     date: string;
+    note: string;
   }>(`record:${type}`);
 
   useEffect(() => {
     if (!isOpenForm || editingId) return;
     saveDraft(
-      { title, amount, category, walletId, date },
-      Boolean(title.trim() || amount.trim())
+      { title, amount, category, walletId, date, note },
+      Boolean(title.trim() || amount.trim() || note.trim())
     );
-  }, [isOpenForm, editingId, title, amount, category, walletId, date, saveDraft]);
+  }, [isOpenForm, editingId, title, amount, category, walletId, date, note, saveDraft]);
 
   // filtered categories
   const relevantCategories = useMemo(() => {
@@ -190,7 +192,11 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
 
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter((item) => item.title.toLowerCase().includes(q));
+      list = list.filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          (item.note && item.note.toLowerCase().includes(q))
+      );
     }
 
     if (categoryFilter !== 'all') {
@@ -314,26 +320,28 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
       return <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 opacity-40 group-hover:opacity-100 transition-opacity" />;
     }
     return sortOrder === 'asc' ? (
-      <ArrowUp className="w-3.5 h-3.5 text-[#25867d]" />
+      <ArrowUp className="w-3.5 h-3.5 text-brand-text" />
     ) : (
-      <ArrowDown className="w-3.5 h-3.5 text-[#25867d]" />
+      <ArrowDown className="w-3.5 h-3.5 text-brand-text" />
     );
   };
 
   const openAddModal = () => {
     const draft = loadDraft();
-    if (draft && (draft.title.trim() || draft.amount.trim())) {
+    if (draft && (draft.title.trim() || draft.amount.trim() || draft.note?.trim())) {
       setTitle(draft.title || '');
       setAmount(draft.amount || '');
       setCategory(draft.category || relevantCategories[0]?.name || '');
       setWalletId(draft.walletId || wallets[0]?.id || '');
       setDate(draft.date || getLocalDateString());
+      setNote(draft.note || '');
     } else {
       setTitle('');
       setAmount('');
       setCategory(relevantCategories[0]?.name || '');
       setWalletId(wallets[0]?.id || '');
       setDate(getLocalDateString());
+      setNote('');
     }
     setEditingId(null);
     setIsOpenForm(true);
@@ -345,6 +353,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
     setCategory(item.category);
     setWalletId(item.walletId || wallets[0]?.id || '');
     setDate(item.date);
+    setNote(item.note || '');
     setEditingId(item.id);
     setIsOpenForm(true);
   };
@@ -371,11 +380,13 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
 
     setIsSubmitting(true);
     try {
+      const trimmedNote = note.trim();
       const dataPayload = {
         title: title.trim(),
         amount: parsedAmount,
         category,
-        walletId: walletId || undefined,
+        ...(walletId ? { walletId } : {}),
+        ...(trimmedNote ? { note: trimmedNote } : editingId ? { note: '' } : {}),
         date,
       } as Omit<T, 'id' | 'createdAt'>;
 
@@ -434,35 +445,35 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
   return (
     <div className="space-y-6">
       {/* table container */}
-      <div className="bg-[#fffdfc] dark:bg-[#1f191b] rounded-2xl border border-[#ecdeda] dark:border-[#33292c] overflow-hidden shadow-xs">
+      <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
         {/* header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-5 pb-3">
-          <h3 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{config.title}</h3>
-          <button
+          <h3 className="font-semibold text-ink text-sm">{config.title}</h3>
+          <Button
             id={`btn-open-add-${idPrefix}`}
-            type="button"
+            size="sm"
             onClick={openAddModal}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-[#25867d] px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-semibold text-white hover:bg-[#1d6b64] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/30 cursor-pointer w-full sm:w-auto min-h-[40px] sm:min-h-0"
+            leftIcon={<Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
+            className="w-full sm:w-auto min-h-[40px] sm:min-h-0"
           >
-            <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-            <span>{config.addBtn}</span>
-          </button>
+            {config.addBtn}
+          </Button>
         </div>
 
         {/* Filter Controls Row */}
         {items.length > 0 && (
-          <div className="border-b border-[#ecdeda]/70 dark:border-[#33292c] px-4 sm:px-6 pb-4 sm:pb-5">
+          <div className="border-b border-line/70 px-4 sm:px-6 pb-4 sm:pb-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
               {/* Search */}
               <div className={`relative sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-5'}`}>
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-subtle" />
                 <input
                   id={`${idPrefix}-search-input`}
                   type="text"
                   placeholder={t.common.search}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-9 pl-9 pr-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30 text-xs font-medium transition-all"
+                  className="w-full h-9 pl-9 pr-3 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink placeholder:text-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all"
                 />
               </div>
 
@@ -511,10 +522,10 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     title="စတင်ရက်"
-                    className="w-full h-9 min-w-0 px-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30 text-xs font-medium transition-all cursor-pointer"
+                    className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
                   />
                 </div>
-                <span className="text-slate-300 dark:text-slate-600 text-xs font-semibold select-none flex-shrink-0">–</span>
+                <span className="text-subtle text-xs font-semibold select-none flex-shrink-0">–</span>
                 <div className="relative flex-1 min-w-0">
                   <input
                     id={`${idPrefix}-end-date`}
@@ -522,7 +533,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
                     title="ပြီးဆုံးရက်"
-                    className="w-full h-9 min-w-0 px-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-[#ecdeda] dark:border-[#33292c] hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#25867d] focus:ring-1 focus:ring-[#25867d]/30 text-xs font-medium transition-all cursor-pointer"
+                    className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
                   />
                 </div>
               </div>
@@ -531,41 +542,45 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
         )}
 
         {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-16 px-4 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#e4eeea] dark:bg-[#25867d]/20 text-[#25867d] dark:text-[#4db6ac] mb-4">
+          <div className="flex flex-col items-center justify-center text-center py-16 px-4 border-t border-line/70">
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand-text mb-4">
               <Calendar className="w-7 h-7" />
             </div>
-            <h4 className="font-bold text-slate-800 dark:text-slate-100 text-base">{config.emptyTitle}</h4>
+            <h4 className="font-bold text-ink text-base">{config.emptyTitle}</h4>
 
-            <button
+            <Button
               id={`btn-empty-state-add-${idPrefix}`}
+              variant="outline"
+              size="sm"
               onClick={openAddModal}
-              className="mt-4 rounded-lg border border-[#ecdeda] dark:border-[#33292c] px-4 py-2 text-xs font-semibold text-[#25867d] dark:text-[#4db6ac] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="mt-4 text-brand-text"
             >
               {config.addBtn}
-            </button>
+            </Button>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-16 px-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#faf6f4] dark:bg-[#261f22] text-slate-400 mb-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted-surface text-muted mb-3">
               <Clock className="w-6 h-6" />
             </div>
-            <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{t.records.noFilteredResults}</h4>
-            <button
+            <h4 className="font-semibold text-ink text-sm">{t.records.noFilteredResults}</h4>
+            <Button
               id={`btn-reset-filters-${idPrefix}`}
+              variant="outline"
+              size="sm"
               onClick={handleClearFilters}
-              className="mt-4 rounded-lg border border-[#ecdeda] dark:border-[#33292c] px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="mt-4"
             >
               {t.common.clearFilters}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             {/* Bulk Selection Action Bar */}
             {selectedIds.size > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 py-3 bg-[#e4eeea] dark:bg-[#25867d]/15 border-b border-[#cde0d8] dark:border-[#25867d]/40">
-                <div className="flex items-center gap-2.5 text-xs font-semibold text-[#1d6b64] dark:text-[#cde0d8]">
-                  <CheckSquare className="w-4 h-4 text-[#25867d] dark:text-[#4db6ac] flex-shrink-0" />
+              <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 py-3 bg-brand-soft border-b border-brand-border">
+                <div className="flex items-center gap-2.5 text-xs font-semibold text-brand-text">
+                  <CheckSquare className="w-4 h-4 text-brand-text flex-shrink-0" />
                   <span>
                     {selectedIds.size} {t.records.selectedCount}
                   </span>
@@ -574,7 +589,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                       id={`btn-select-all-filtered-${idPrefix}`}
                       type="button"
                       onClick={selectAllFiltered}
-                      className="text-[#25867d] dark:text-[#4db6ac] hover:underline font-medium cursor-pointer"
+                      className="text-brand-text hover:underline font-medium cursor-pointer"
                     >
                       ({t.records.selectAll} {filteredItems.length})
                     </button>
@@ -582,25 +597,23 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
                     id={`btn-clear-selection-${idPrefix}`}
-                    type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={clearSelection}
-                    className="px-3 py-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                   >
                     {t.records.clearSelection}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     id={`btn-bulk-delete-${idPrefix}`}
-                    type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() => setIsBulkDeleteOpen(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-xs font-semibold text-white transition-colors cursor-pointer shadow-2xs"
+                    leftIcon={<Trash2 className="w-3.5 h-3.5" />}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>
-                      {t.records.deleteSelected} ({selectedIds.size})
-                    </span>
-                  </button>
+                    {t.records.deleteSelected} ({selectedIds.size})
+                  </Button>
                 </div>
               </div>
             )}
@@ -609,7 +622,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#faf6f4] dark:bg-[#261f22] border-b border-[#ecdeda] dark:border-[#33292c] text-[11px] font-semibold tracking-wider text-[#716164] dark:text-[#b0a2a5] uppercase">
+                  <tr className="bg-muted-surface border-b border-line text-[11px] font-semibold tracking-wider text-muted uppercase">
                     <th className="py-3 pl-5 pr-2 w-10">
                       <input
                         id={`checkbox-select-all-${idPrefix}`}
@@ -618,12 +631,12 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                         checked={allPageSelected}
                         onChange={toggleSelectPage}
                         aria-label={t.records.selectAll}
-                        className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-[#25867d] focus:ring-[#25867d]/30 dark:bg-slate-800 cursor-pointer accent-[#25867d]"
+                        className="h-4 w-4 rounded border-line text-brand-text focus:ring-brand/30 bg-input cursor-pointer accent-brand"
                       />
                     </th>
                     <th
                       onClick={() => handleSort('title')}
-                      className="py-3 px-4 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3 px-4 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{t.common.title}</span>
@@ -632,7 +645,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                     </th>
                     <th
                       onClick={() => handleSort('category')}
-                      className="py-3 px-4 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3 px-4 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{t.common.category}</span>
@@ -641,7 +654,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                     </th>
                     <th
                       onClick={() => handleSort('date')}
-                      className="py-3 px-4 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3 px-4 cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{t.common.date}</span>
@@ -650,7 +663,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                     </th>
                     <th
                       onClick={() => handleSort('amount')}
-                      className="py-3 px-4 text-right cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors group"
+                      className="py-3 px-4 text-right cursor-pointer select-none hover:bg-line/30 transition-colors group"
                     >
                       <div className="flex items-center justify-end gap-1.5">
                         <span>{t.common.amount}</span>
@@ -660,16 +673,16 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                     <th className="py-3 px-6 text-center">{t.common.actions}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ecdeda]/70 dark:divide-[#33292c]">
+                <tbody className="divide-y divide-line/70">
                   {paginatedItems.map((item) => {
                     const isSelected = selectedIds.has(item.id);
                     return (
                     <tr
                       key={item.id}
-                      className={`transition-colors text-sm text-slate-700 dark:text-slate-300 ${
+                      className={`transition-colors text-sm text-ink ${
                         isSelected
-                          ? 'bg-[#e4eeea] dark:bg-[#25867d]/20 hover:bg-[#e4eeea] dark:hover:bg-[#25867d]/30/30'
-                          : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/40'
+                          ? 'bg-brand-soft'
+                          : 'hover:bg-muted-surface/50'
                       }`}
                     >
                       <td className="py-4 pl-5 pr-2 w-10">
@@ -679,25 +692,30 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                           checked={isSelected}
                           onChange={() => toggleSelectOne(item.id)}
                           aria-label={item.title}
-                          className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-[#25867d] focus:ring-[#25867d]/30 dark:bg-slate-800 cursor-pointer accent-[#25867d]"
+                          className="h-4 w-4 rounded border-line text-brand-text focus:ring-brand/30 bg-input cursor-pointer accent-brand"
                         />
                       </td>
-                      <td className="py-4 px-4 font-semibold text-[#2b2024] dark:text-[#f5ece9]">
+                      <td className="py-4 px-4 font-semibold text-ink">
                         <div className="flex items-center gap-2">
                           <span>{item.title}</span>
                           {getWalletName(item.walletId) && (
-                            <span className="text-[10px] font-medium bg-[#faf6f4] dark:bg-[#261f22] text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-700">
+                            <span className="text-[10px] font-medium bg-muted-surface text-muted px-1.5 py-0.5 rounded border border-line">
                               {getWalletName(item.walletId)}
                             </span>
                           )}
                         </div>
+                        {item.note && (
+                          <p className="text-xs font-normal text-muted mt-0.5 line-clamp-1">
+                            {item.note}
+                          </p>
+                        )}
                       </td>
                       <td className="py-4 px-4">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${config.badgeClass}`}>
                           {item.category}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-[#716164] dark:text-[#b0a2a5] text-xs tabular-nums">{item.date}</td>
+                      <td className="py-4 px-4 text-muted text-xs tabular-nums">{item.date}</td>
                       <td className={`py-4 px-4 font-semibold ${config.textColor} text-right tabular-nums`}>
                         {config.sign}{currencySymbol}{convertFromBase(item.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
@@ -707,7 +725,8 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                             id={`btn-edit-${idPrefix}-${item.id}`}
                             onClick={() => openEditModal(item)}
                             title={t.common.edit}
-                            className="rounded-lg p-1.5 text-[#716164] dark:text-[#b0a2a5] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-100 transition-colors focus:outline-none cursor-pointer"
+                            aria-label={t.common.edit}
+                            className="rounded-lg p-1.5 text-muted hover:bg-muted-surface hover:text-ink transition-colors focus:outline-none cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
@@ -715,7 +734,8 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                             id={`btn-delete-${idPrefix}-${item.id}`}
                             onClick={() => setDeletingId(item.id)}
                             title={t.common.delete}
-                            className="rounded-lg p-1.5 text-[#716164] dark:text-[#b0a2a5] hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-600 dark:hover:text-rose-400 transition-colors focus:outline-none cursor-pointer"
+                            aria-label={t.common.delete}
+                            className="rounded-lg p-1.5 text-muted hover:bg-danger-soft hover:text-danger-text transition-colors focus:outline-none cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -725,12 +745,12 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                     );
                   })}
                 </tbody>
-                <tfoot className="bg-[#faf6f4] dark:bg-[#261f22] border-t-2 border-[#ecdeda] dark:border-[#33292c] font-semibold text-slate-800 dark:text-slate-100 text-sm">
+                <tfoot className="bg-muted-surface border-t-2 border-line font-semibold text-ink text-sm">
                   <tr>
                     <td colSpan={4} className="py-3.5 px-6">
                       {config.totalLabel(filteredItems.length)}
                     </td>
-                    <td className={`py-3.5 px-4 text-right ${config.textColor} font-bold text-base`}>
+                    <td className={`py-3.5 px-4 text-right ${config.textColor} font-bold text-base tabular-nums`}>
                       {config.sign}{currencySymbol}{convertFromBase(totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                     <td className="py-3.5 px-6"></td>
@@ -740,20 +760,20 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
             </div>
 
             {/* Mobile Card List */}
-            <div className="md:hidden divide-y divide-[#ecdeda]/70 dark:divide-[#33292c]">
-              <div className="px-4 py-2.5 bg-[#faf6f4] dark:bg-[#261f22]/50 flex items-center justify-between">
-                <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none min-h-[32px]">
+            <div className="md:hidden divide-y divide-line/70">
+              <div className="px-4 py-2.5 bg-muted-surface/50 flex items-center justify-between">
+                <label className="inline-flex items-center gap-2.5 text-xs font-medium text-muted cursor-pointer select-none min-h-[32px]">
                   <input
                     id={`checkbox-select-all-mobile-${idPrefix}`}
                     type="checkbox"
                     checked={allPageSelected}
                     onChange={toggleSelectPage}
-                    className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-[#25867d] focus:ring-[#25867d]/30 dark:bg-slate-800 cursor-pointer accent-[#25867d]"
+                    className="h-4 w-4 rounded border-line text-brand-text focus:ring-brand/30 bg-input cursor-pointer accent-brand"
                   />
                   <span>{t.records.selectAll}</span>
                 </label>
                 {selectedIds.size > 0 && (
-                  <span className="text-xs font-semibold text-[#25867d] dark:text-[#4db6ac]">
+                  <span className="text-xs font-semibold text-brand-text">
                     {selectedIds.size} {t.records.selectedCount}
                   </span>
                 )}
@@ -765,7 +785,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                 <div
                   key={item.id}
                   className={`p-4 space-y-2.5 transition-colors ${
-                    isSelected ? 'bg-[#e4eeea] dark:bg-[#25867d]/20' : ''
+                    isSelected ? 'bg-brand-soft' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -776,42 +796,45 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
                         checked={isSelected}
                         onChange={() => toggleSelectOne(item.id)}
                         aria-label={item.title}
-                        className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-[#25867d] focus:ring-[#25867d]/30 dark:bg-slate-800 cursor-pointer accent-[#25867d]"
+                        className="h-4 w-4 rounded border-line text-brand-text focus:ring-brand/30 bg-input cursor-pointer accent-brand"
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm break-words">{item.title}</p>
+                      <p className="font-semibold text-ink text-sm break-words">{item.title}</p>
+                      {item.note && (
+                        <p className="text-xs text-muted mt-0.5 line-clamp-2 break-words">{item.note}</p>
+                      )}
                       <div className="flex flex-wrap items-center gap-1.5 mt-1">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${config.badgeClass}`}>
                           {item.category}
                         </span>
                         {getWalletName(item.walletId) && (
-                          <span className="text-[11px] font-medium bg-[#faf6f4] dark:bg-[#261f22] text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded">
+                          <span className="text-[11px] font-medium bg-muted-surface text-muted px-1.5 py-0.5 rounded">
                             {getWalletName(item.walletId)}
                           </span>
                         )}
-                        <span className="text-[#716164] dark:text-[#b0a2a5] text-xs">{item.date}</span>
+                        <span className="text-muted text-xs tabular-nums">{item.date}</span>
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <span className={`font-bold ${config.textColor} text-base`}>
+                      <span className={`font-bold ${config.textColor} text-base tabular-nums`}>
                         {config.sign}{currencySymbol}{convertFromBase(item.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-50 dark:border-slate-800">
+                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-line/50">
                     <button
                       id={`btn-edit-${idPrefix}-mobile-${item.id}`}
                       onClick={() => openEditModal(item)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer min-h-[36px]"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line text-xs font-medium text-ink hover:bg-muted-surface transition-colors cursor-pointer min-h-[36px]"
                     >
                       <Edit3 className="w-3.5 h-3.5" /> {t.common.edit}
                     </button>
                     <button
                       id={`btn-delete-${idPrefix}-mobile-${item.id}`}
                       onClick={() => setDeletingId(item.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-100 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/50 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950 transition-colors cursor-pointer min-h-[36px]"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger-border bg-danger-soft text-xs font-medium text-danger-text hover:opacity-90 transition-colors cursor-pointer min-h-[36px]"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> {t.common.delete}
                     </button>
@@ -821,9 +844,9 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
               })}
 
               {/* Mobile Total Footer */}
-              <div className="p-4 bg-[#faf6f4] dark:bg-[#261f22] border-t-2 border-[#ecdeda] dark:border-[#33292c] flex items-center justify-between font-semibold text-sm">
-                <span className="text-slate-700 dark:text-slate-200">{config.totalLabel(filteredItems.length)}</span>
-                <span className={`${config.textColor} text-base font-bold`}>
+              <div className="p-4 bg-muted-surface border-t-2 border-line flex items-center justify-between font-semibold text-sm">
+                <span className="text-ink">{config.totalLabel(filteredItems.length)}</span>
+                <span className={`${config.textColor} text-base font-bold tabular-nums`}>
                   {config.sign}{currencySymbol}{convertFromBase(totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
@@ -843,159 +866,146 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
       </div>
 
       {/* Slide-over / Modal Form */}
-      {isOpenForm && (
-        <div id={`${idPrefix}-form-modal`} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain">
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs animate-fade-in" onClick={() => setIsOpenForm(false)} />
-          <div className="relative bg-[#fffdfc] dark:bg-[#1f191b] rounded-t-2xl sm:rounded-xl max-w-lg w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 border border-[#ecdeda] dark:border-[#33292c] flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-xl max-h-[90dvh] overflow-y-auto overscroll-contain">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-[#2b2024] dark:text-[#f5ece9]">
-                {editingId ? config.modalTitleEdit : config.modalTitleAdd}
-              </h3>
-              <button
-                id={`btn-close-${idPrefix}-modal`}
-                type="button"
-                onClick={() => setIsOpenForm(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      <Modal
+        id={`${idPrefix}-form-modal`}
+        titleId={`${idPrefix}-form-modal-title`}
+        title={editingId ? config.modalTitleEdit : config.modalTitleAdd}
+        isOpen={isOpenForm}
+        onClose={() => setIsOpenForm(false)}
+        closeLabel={t.common.close}
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+          <Input
+            id={`${idPrefix}-input-title`}
+            label={t.common.title}
+            type="text"
+            required
+            placeholder={config.placeholderTitle}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              id={`${idPrefix}-input-amount`}
+              label={`${t.common.amount} (${baseCurrencySymbol.trim()})`}
+              type="number"
+              step="0.01"
+              required
+              placeholder="0.00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
+                {t.common.category} *
+              </label>
+              <CustomSelect
+                id={`${idPrefix}-input-category`}
+                value={category}
+                onChange={setCategory}
+                placeholder={t.records.selectCategory}
+                options={relevantCategories.map((cat) => ({
+                  value: cat.name,
+                  label: cat.name,
+                }))}
+              />
             </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-                  {t.common.title} *
-                </label>
-                <input
-                  id={`${idPrefix}-input-title`}
-                  type="text"
-                  required
-                  placeholder={config.placeholderTitle}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="block w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-base sm:text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-                    {t.common.amount} ({baseCurrencySymbol.trim()}) *
-                  </label>
-                  <input
-                    id={`${idPrefix}-input-amount`}
-                    type="number"
-                    step="0.01"
-                    required
-                    placeholder="0.00"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="block w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] placeholder-slate-400 focus:outline-none focus:border-[#25867d] text-base sm:text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-                    {t.common.category} *
-                  </label>
-                  <CustomSelect
-                    id={`${idPrefix}-input-category`}
-                    value={category}
-                    onChange={setCategory}
-                    placeholder={t.records.selectCategory}
-                    options={relevantCategories.map((cat) => ({
-                      value: cat.name,
-                      label: cat.name,
-                    }))}
-                  />
-                </div>
-              </div>
-
-              {wallets.length > 0 && (
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-                    {t.common.wallet} *
-                  </label>
-                  <CustomSelect
-                    id={`${idPrefix}-input-wallet`}
-                    value={walletId}
-                    onChange={setWalletId}
-                    options={wallets.map((w) => ({
-                      value: w.id,
-                      label: getWalletLabel(w.type, w.name),
-                    }))}
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#716164] dark:text-[#b0a2a5] mb-1.5">
-                  {t.common.date} *
-                </label>
-                <input
-                  id={`${idPrefix}-input-date`}
-                  type="date"
-                  required
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="block w-full h-10 px-3 border border-[#ecdeda] dark:border-[#33292c] rounded-lg text-[#2b2024] dark:text-[#f5ece9] focus:outline-none focus:border-[#25867d] text-base sm:text-sm focus:ring-1 focus:ring-[#25867d]/30 bg-white dark:bg-slate-800 transition-colors cursor-pointer"
-                />
-              </div>
-
-              <div className="flex gap-3 justify-end pt-4 border-t border-[#ecdeda]/70 dark:border-[#33292c]">
-                <button
-                  id={`btn-cancel-${idPrefix}-form`}
-                  type="button"
-                  onClick={() => setIsOpenForm(false)}
-                  className="px-4 py-2.5 sm:py-2 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer min-h-[44px] sm:min-h-0"
-                >
-                  {t.common.cancel}
-                </button>
-                <button
-                  id={`btn-save-${idPrefix}-form`}
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-5 py-2.5 sm:py-2 rounded-lg bg-[#25867d] text-sm font-medium text-white hover:bg-[#1d6b64] transition-colors flex items-center justify-center gap-1 cursor-pointer min-h-[44px] sm:min-h-0"
-                >
-                  {isSubmitting ? t.common.saving : t.common.save}
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
-      )}
+
+          {wallets.length > 0 && (
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
+                {t.common.wallet} *
+              </label>
+              <CustomSelect
+                id={`${idPrefix}-input-wallet`}
+                value={walletId}
+                onChange={setWalletId}
+                options={wallets.map((w) => ({
+                  value: w.id,
+                  label: getWalletLabel(w.type, w.name),
+                }))}
+              />
+            </div>
+          )}
+
+          <Input
+            id={`${idPrefix}-input-date`}
+            label={t.common.date}
+            type="date"
+            required
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="cursor-pointer"
+          />
+
+          <Input
+            id={`${idPrefix}-input-note`}
+            label={t.common.note}
+            type="text"
+            maxLength={500}
+            placeholder={t.records.notePlaceholder}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+
+          <div className="flex gap-3 justify-end pt-4 border-t border-line/70">
+            <Button
+              id={`btn-cancel-${idPrefix}-form`}
+              variant="outline"
+              onClick={() => setIsOpenForm(false)}
+              className="min-h-[44px] sm:min-h-0"
+            >
+              {t.common.cancel}
+            </Button>
+            <Button
+              id={`btn-save-${idPrefix}-form`}
+              type="submit"
+              isLoading={isSubmitting}
+              className="min-h-[44px] sm:min-h-0"
+            >
+              {isSubmitting ? t.common.saving : t.common.save}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Confirmation Dialog */}
       {deletingId && (
         <div id={`delete-${idPrefix}-confirm-modal`} className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs animate-fade-in" onClick={() => setDeletingId(null)} />
-          <div className="relative bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl max-w-sm w-full p-6 border border-[#ecdeda] dark:border-[#33292c] flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950/60 text-[#DC2626] dark:text-rose-400">
+          <div className="fixed inset-0 bg-ink/40 dark:bg-black/60 backdrop-blur-xs animate-fade-in" onClick={() => setDeletingId(null)} />
+          <div className="relative bg-card rounded-xl max-w-sm w-full p-6 border border-line flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-danger-soft text-danger-text">
               <AlertTriangle className="w-5 h-5" />
             </div>
             
             <div>
-              <h3 className="text-base font-semibold text-[#2b2024] dark:text-[#f5ece9]">{config.deleteModalTitle}</h3>
-              <p className="text-xs text-[#716164] dark:text-[#b0a2a5] mt-1.5 leading-relaxed">
+              <h3 className="text-base font-semibold text-ink">{config.deleteModalTitle}</h3>
+              <p className="text-xs text-muted mt-1.5 leading-relaxed">
                 {config.deleteModalDesc}
               </p>
             </div>
 
             <div className="flex gap-3 w-full justify-center mt-2">
-              <button
+              <Button
                 id={`btn-delete-${idPrefix}-abort`}
+                variant="outline"
                 onClick={() => setDeletingId(null)}
-                className="flex-1 py-2 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="flex-1"
               >
                 {t.common.cancel}
-              </button>
-              <button
+              </Button>
+              <Button
                 id={`btn-delete-${idPrefix}-confirm`}
+                variant="danger"
                 onClick={handleDeleteConfirm}
-                className="flex-1 py-2 rounded-lg bg-[#DC2626] text-sm font-medium text-white hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                className="flex-1"
               >
                 {t.common.delete}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1005,42 +1015,43 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
       {isBulkDeleteOpen && (
         <div id={`bulk-delete-${idPrefix}-confirm-modal`} className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs animate-fade-in"
+            className="fixed inset-0 bg-ink/40 dark:bg-black/60 backdrop-blur-xs animate-fade-in"
             onClick={() => !isBulkDeleting && setIsBulkDeleteOpen(false)}
           />
-          <div className="relative bg-[#fffdfc] dark:bg-[#1f191b] rounded-xl max-w-sm w-full p-6 border border-[#ecdeda] dark:border-[#33292c] flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950/60 text-[#DC2626] dark:text-rose-400">
+          <div className="relative bg-card rounded-xl max-w-sm w-full p-6 border border-line flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-danger-soft text-danger-text">
               <AlertTriangle className="w-5 h-5" />
             </div>
 
             <div>
-              <h3 className="text-base font-semibold text-[#2b2024] dark:text-[#f5ece9]">
+              <h3 className="text-base font-semibold text-ink">
                 {t.records.bulkDeleteConfirm}
               </h3>
-              <p className="text-xs text-[#716164] dark:text-[#b0a2a5] mt-1.5 leading-relaxed">
+              <p className="text-xs text-muted mt-1.5 leading-relaxed">
                 {t.records.bulkDeleteDesc.replace('{count}', String(selectedIds.size))}
               </p>
             </div>
 
             <div className="flex gap-3 w-full justify-center mt-2">
-              <button
+              <Button
                 id={`btn-bulk-delete-${idPrefix}-abort`}
-                type="button"
+                variant="outline"
                 disabled={isBulkDeleting}
                 onClick={() => setIsBulkDeleteOpen(false)}
-                className="flex-1 py-2 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1"
               >
                 {t.common.cancel}
-              </button>
-              <button
+              </Button>
+              <Button
                 id={`btn-bulk-delete-${idPrefix}-confirm`}
-                type="button"
+                variant="danger"
                 disabled={isBulkDeleting}
+                isLoading={isBulkDeleting}
                 onClick={handleBulkDeleteConfirm}
-                className="flex-1 py-2 rounded-lg bg-[#DC2626] text-sm font-medium text-white hover:bg-[#B91C1C] transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1"
               >
                 {isBulkDeleting ? t.records.deleting : `${t.common.delete} (${selectedIds.size})`}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

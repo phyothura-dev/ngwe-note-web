@@ -959,13 +959,14 @@ export function useUserData(user: User | null) {
     async (item: RecurringTransaction) => {
       if (!user) return;
       const today = new Date().toISOString().split('T')[0];
-      const txPayload = {
+      const trimmedNote = item.note?.trim();
+      const txPayload: Record<string, unknown> = {
         title: item.title,
         amount: item.amount,
         category: item.category,
         date: today,
-        walletId: item.walletId,
-        note: item.note || undefined,
+        ...(item.walletId ? { walletId: item.walletId } : {}),
+        ...(trimmedNote ? { note: trimmedNote } : {}),
       };
       if (item.type === 'income') {
         await addDoc(collection(db, 'users', user.uid, 'incomes'), {

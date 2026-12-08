@@ -14,15 +14,15 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#25867d] text-white hover:bg-[#1d6b64] border border-transparent shadow-2xs',
+    'bg-brand text-white hover:bg-brand-hover border border-transparent shadow-2xs',
   secondary:
-    'bg-[#faf6f4] dark:bg-[#261f22] text-[#2b2024] dark:text-[#f5ece9] hover:bg-[#f2e8e4] dark:hover:bg-[#33292c] border border-transparent',
+    'bg-muted-surface text-ink hover:bg-line/60 border border-transparent',
   danger:
-    'bg-[#a63d40] text-white hover:bg-[#8e3033] border border-transparent shadow-2xs',
+    'bg-danger text-white hover:bg-danger-hover border border-transparent shadow-2xs',
   outline:
-    'bg-[#fffdfc] dark:bg-[#1f191b] text-[#2b2024] dark:text-[#f5ece9] border border-[#ecdeda] dark:border-[#33292c] hover:bg-[#fdecec]/60 dark:hover:bg-[#261f22]',
+    'bg-card text-ink border border-line hover:bg-blush/60',
   ghost:
-    'bg-transparent text-[#716164] dark:text-[#b0a2a5] hover:bg-[#faf6f4] dark:hover:bg-[#261f22] border border-transparent',
+    'bg-transparent text-muted hover:bg-muted-surface border border-transparent',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -50,7 +50,7 @@ export function Button({
       ref={ref}
       type={type}
       disabled={disabled || isLoading}
-      className={`inline-flex items-center justify-center font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25867d]/45 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {isLoading ? <RefreshCw className="w-4 h-4 animate-spin flex-shrink-0" /> : leftIcon}

@@ -50,7 +50,7 @@ export default function Pagination({
   if (totalItems === 0) return null;
 
   return (
-    <div className="flex items-center justify-end py-4 px-3 sm:px-4 bg-[#fffdfc] dark:bg-[#1f191b] border-t border-[#ecdeda]/70 dark:border-[#33292c] rounded-b-2xl">
+    <div className="flex items-center justify-end py-4 px-3 sm:px-4 bg-card border-t border-line/70 rounded-b-2xl">
       {/* Pagination Controls */}
       <div className="flex items-center gap-1">
         {/* First Page */}
@@ -59,7 +59,7 @@ export default function Pagination({
           onClick={() => onPageChange(1)}
           disabled={currentPage <= 1}
           title={t.pagination.firstPage}
-          className="p-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-[#716164] dark:text-[#b0a2a5] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg border border-line text-muted hover:bg-muted-surface hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronsLeft className="w-4 h-4" />
         </button>
@@ -70,7 +70,7 @@ export default function Pagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
           title={t.pagination.prevPage}
-          className="p-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-[#716164] dark:text-[#b0a2a5] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg border border-line text-muted hover:bg-muted-surface hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -80,7 +80,7 @@ export default function Pagination({
           {getPageNumbers().map((p, idx) => {
             if (p === 'ellipsis-left' || p === 'ellipsis-right') {
               return (
-                <span key={`ellipsis-${idx}`} className="px-1.5 text-xs text-slate-400 select-none">
+                <span key={`ellipsis-${idx}`} className="px-1.5 text-xs text-subtle select-none">
                   ...
                 </span>
               );
@@ -92,10 +92,10 @@ export default function Pagination({
                 key={p}
                 type="button"
                 onClick={() => onPageChange(p)}
-                className={`min-w-8 h-8 px-2 flex items-center justify-center rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-w-8 h-8 px-2 flex items-center justify-center rounded-lg text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
                   isActive
-                    ? 'bg-[#25867d] text-white shadow-xs'
-                    : 'border border-[#ecdeda] dark:border-[#33292c] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-brand text-white shadow-xs'
+                    : 'border border-line text-ink hover:bg-muted-surface'
                 }`}
               >
                 {p}
@@ -110,7 +110,7 @@ export default function Pagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           title={t.pagination.nextPage}
-          className="p-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-[#716164] dark:text-[#b0a2a5] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg border border-line text-muted hover:bg-muted-surface hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -121,7 +121,7 @@ export default function Pagination({
           onClick={() => onPageChange(totalPages)}
           disabled={currentPage >= totalPages}
           title={t.pagination.lastPage}
-          className="p-1.5 rounded-lg border border-[#ecdeda] dark:border-[#33292c] text-[#716164] dark:text-[#b0a2a5] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg border border-line text-muted hover:bg-muted-surface hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronsRight className="w-4 h-4" />
         </button>

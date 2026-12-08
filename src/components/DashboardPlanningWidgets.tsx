@@ -100,21 +100,21 @@ export default function DashboardPlanningWidgets({
       {/* Monthly Budgets Widget */}
       <div
         id="card-budgets-overview"
-        className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-5 shadow-xs flex flex-col"
+        className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-xs flex flex-col"
       >
         <div className="flex items-center justify-between mb-3.5">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center flex-shrink-0">
               <PieChart className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             </div>
-            <h4 className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm truncate">
+            <h4 className="font-semibold text-ink text-sm truncate">
               {t.dashboard.budgetsOverview}
             </h4>
           </div>
           <button
             type="button"
             onClick={() => onChangeTab('budgets')}
-            className="flex items-center gap-1 text-xs font-semibold text-[#25867d] dark:text-[#4db6ac] hover:underline cursor-pointer flex-shrink-0"
+            className="flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer flex-shrink-0"
           >
             {t.dashboard.manageWallets} <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -122,7 +122,7 @@ export default function DashboardPlanningWidgets({
 
         {topBudgets.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-6 text-center">
-            <p className="text-xs text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.noBudgets}</p>
+            <p className="text-xs text-muted">{t.dashboard.noBudgets}</p>
           </div>
         ) : (
           <div className="space-y-3 flex-1">
@@ -154,11 +154,11 @@ export default function DashboardPlanningWidgets({
                         </span>
                       )}
                     </div>
-                    <span className="text-[#716164] dark:text-[#b0a2a5] font-semibold tabular-nums flex-shrink-0">
+                    <span className="text-muted font-semibold tabular-nums flex-shrink-0">
                       {b.pct}%
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#faf6f4] dark:bg-[#261f22] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-muted-surface overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                       style={{ width: `${Math.min(100, b.pct)}%` }}
@@ -178,21 +178,21 @@ export default function DashboardPlanningWidgets({
       {/* Upcoming Recurring Widget */}
       <div
         id="card-recurring-overview"
-        className="rounded-xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-5 shadow-2xs flex flex-col"
+        className="rounded-xl border border-line bg-card p-4 sm:p-5 shadow-2xs flex flex-col"
       >
         <div className="flex items-center justify-between mb-3.5">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#e4eeea] dark:bg-[#25867d]/20 flex items-center justify-center flex-shrink-0">
-              <Repeat className="w-4 h-4 text-[#25867d] dark:text-[#4db6ac]" />
+            <div className="w-8 h-8 rounded-lg bg-brand-soft flex items-center justify-center flex-shrink-0">
+              <Repeat className="w-4 h-4 text-brand-text" />
             </div>
-            <h4 className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm truncate">
+            <h4 className="font-semibold text-ink text-sm truncate">
               {t.dashboard.upcomingRecurring}
             </h4>
           </div>
           <button
             type="button"
             onClick={() => onChangeTab('recurring')}
-            className="flex items-center gap-1 text-xs font-semibold text-[#25867d] dark:text-[#4db6ac] hover:underline cursor-pointer flex-shrink-0"
+            className="flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer flex-shrink-0"
           >
             {t.dashboard.manageWallets} <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -200,10 +200,10 @@ export default function DashboardPlanningWidgets({
 
         {upcomingRecurring.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-6 text-center">
-            <p className="text-xs text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.noRecurring}</p>
+            <p className="text-xs text-muted">{t.dashboard.noRecurring}</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#ecdeda]/70 dark:divide-[#33292c] flex-1">
+          <div className="divide-y divide-line/70 flex-1">
             {upcomingRecurring.map((item) => (
               <div key={item.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
@@ -240,7 +240,7 @@ export default function DashboardPlanningWidgets({
                     type="button"
                     onClick={() => handleRecordNow(item)}
                     disabled={recordingId === item.id}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#faf6f4] dark:bg-[#261f22] hover:bg-[#e4eeea] dark:hover:bg-[#25867d]/30 text-slate-700 dark:text-slate-200 hover:text-[#25867d] dark:hover:text-[#4db6ac] text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 flex-shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-muted-surface hover:bg-brand-soft text-slate-700 dark:text-slate-200 hover:text-brand-text text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 flex-shrink-0"
                   >
                     {recordingId === item.id ? (
                       <RefreshCw className="w-3 h-3 animate-spin" />
@@ -259,21 +259,21 @@ export default function DashboardPlanningWidgets({
       {/* Savings Goals Widget */}
       <div
         id="card-goals-overview"
-        className="rounded-2xl border border-[#ecdeda] dark:border-[#33292c] bg-[#fffdfc] dark:bg-[#1f191b] p-4 sm:p-5 shadow-xs flex flex-col"
+        className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-xs flex flex-col"
       >
         <div className="flex items-center justify-between mb-3.5">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center flex-shrink-0">
               <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <h4 className="font-semibold text-[#2b2024] dark:text-[#f5ece9] text-sm truncate">
+            <h4 className="font-semibold text-ink text-sm truncate">
               {t.dashboard.savingsGoalsOverview}
             </h4>
           </div>
           <button
             type="button"
             onClick={() => onChangeTab('goals')}
-            className="flex items-center gap-1 text-xs font-semibold text-[#25867d] dark:text-[#4db6ac] hover:underline cursor-pointer flex-shrink-0"
+            className="flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer flex-shrink-0"
           >
             {t.dashboard.manageWallets} <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -281,7 +281,7 @@ export default function DashboardPlanningWidgets({
 
         {topGoals.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-6 text-center">
-            <p className="text-xs text-[#716164] dark:text-[#b0a2a5]">{t.dashboard.noGoals}</p>
+            <p className="text-xs text-muted">{t.dashboard.noGoals}</p>
           </div>
         ) : (
           <div className="space-y-3 flex-1">
@@ -295,7 +295,7 @@ export default function DashboardPlanningWidgets({
                     {g.pct}%
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-[#faf6f4] dark:bg-[#261f22] overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-muted-surface overflow-hidden">
                   <div
                     className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                     style={{ width: `${g.pct}%` }}

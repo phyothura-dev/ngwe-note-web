@@ -98,18 +98,43 @@ async function getLinkedUid(chatId: number): Promise<string | null> {
   return (snap.data()?.uid as string) || null;
 }
 
+const WALLET_LABELS: Record<string, string> = {
+  cash: 'ငွေသား',
+  kbz_pay: 'KBZPay',
+  wave_pay: 'WavePay',
+  aya_pay: 'AYA Pay',
+  cb_pay: 'CBPay',
+  uab_pay: 'UAB Pay',
+  kbz_bank: 'KBZ Banking',
+  aya_bank: 'AYA Banking',
+  cb_bank: 'CB Banking',
+  uab_bank: 'UAB Banking',
+  yoma_bank: 'Yoma Bank',
+  mab_bank: 'MAB Bank',
+  a_bank: 'A Bank',
+  mcb_bank: 'MCB Bank',
+  custom: 'အခြား',
+};
+
 async function handleBalance(chatId: number, uid: string): Promise<void> {
   const db = getAdminDb();
   const userRef = db.collection('users').doc(uid);
-  const [userSnap, walletsSnap, incomesSnap, expensesSnap, transfersSnap] = await Promise.all([
+  const [userSnap, walletsSnap, incomesSnap, expensesSnap, transfersSnap, loansSnap] = await Promise.all([
     userRef.get(),
     userRef.collection('wallets').get(),
     userRef.collection('incomes').get(),
     userRef.collection('expenses').get(),
     userRef.collection('transfers').get(),
+    userRef.collection('loans').get(),
   ]);
 
+  if (walletsSnap.empty) {
+    await sendTelegramMessage(chatId, '💳 Wallet မရှိသေးပါ။ App ထဲတွင် Wallet အရင်ဖန်တီးပါ။');
+    return;
+  }
+
   const currency = (userSnap.data()?.currency as string) || 'MMK';
+  const defaultWalletId = walletsSnap.docs[0].id;
   const balances = new Map<string, number>();
 
   walletsSnap.forEach((doc) => {
@@ -117,18 +142,21 @@ async function handleBalance(chatId: number, uid: string): Promise<void> {
     balances.set(doc.id, Number(w.initialBalance) || 0);
   });
 
+  const resolveWalletId = (rawId: unknown): string => {
+    if (typeof rawId === 'string' && balances.has(rawId)) return rawId;
+    return defaultWalletId;
+  };
+
   incomesSnap.forEach((doc) => {
     const item = doc.data();
-    if (item.walletId && balances.has(item.walletId)) {
-      balances.set(item.walletId, (balances.get(item.walletId) || 0) + (Number(item.amount) || 0));
-    }
+    const wId = resolveWalletId(item.walletId);
+    balances.set(wId, (balances.get(wId) || 0) + (Number(item.amount) || 0));
   });
 
   expensesSnap.forEach((doc) => {
     const item = doc.data();
-    if (item.walletId && balances.has(item.walletId)) {
-      balances.set(item.walletId, (balances.get(item.walletId) || 0) - (Number(item.amount) || 0));
-    }
+    const wId = resolveWalletId(item.walletId);
+    balances.set(wId, (balances.get(wId) || 0) - (Number(item.amount) || 0));
   });
 
   transfersSnap.forEach((doc) => {
@@ -142,10 +170,28 @@ async function handleBalance(chatId: number, uid: string): Promise<void> {
     }
   });
 
-  if (walletsSnap.empty) {
-    await sendTelegramMessage(chatId, '💳 Wallet မရှိသေးပါ။ App ထဲတွင် Wallet အရင်ဖန်တီးပါ။');
-    return;
-  }
+  loansSnap.forEach((doc) => {
+    const loan = doc.data();
+    const wId = resolveWalletId(loan.walletId);
+    const amt = Number(loan.amount) || 0;
+    if (loan.type === 'lent') {
+      balances.set(wId, (balances.get(wId) || 0) - amt);
+    } else if (loan.type === 'borrowed') {
+      balances.set(wId, (balances.get(wId) || 0) + amt);
+    }
+
+    if (Array.isArray(loan.repayments)) {
+      for (const rep of loan.repayments) {
+        const repWId = resolveWalletId(rep?.walletId);
+        const repAmt = Number(rep?.amount) || 0;
+        if (loan.type === 'lent') {
+          balances.set(repWId, (balances.get(repWId) || 0) + repAmt);
+        } else if (loan.type === 'borrowed') {
+          balances.set(repWId, (balances.get(repWId) || 0) - repAmt);
+        }
+      }
+    }
+  });
 
   let total = 0;
   const lines: string[] = ['<b>💳 Wallet Balances</b>', ''];
@@ -153,7 +199,8 @@ async function handleBalance(chatId: number, uid: string): Promise<void> {
     const w = doc.data();
     const bal = balances.get(doc.id) || 0;
     total += bal;
-    const label = (w.name as string) || (w.type as string) || 'Wallet';
+    const rawName = typeof w.name === 'string' && w.name.trim() ? w.name.trim() : '';
+    const label = rawName || WALLET_LABELS[String(w.type || '')] || (w.type as string) || 'Wallet';
     lines.push(`• <b>${label}:</b> ${formatMoney(bal, currency)}`);
   });
   lines.push('', `<b>စုစုပေါင်း:</b> ${formatMoney(total, currency)}`);
@@ -221,7 +268,7 @@ async function handleBudgets(chatId: number, uid: string): Promise<void> {
   ]);
 
   if (budgetsSnap.empty) {
-    await sendTelegramMessage(chatId, '📊 ဘတ်ဂျက် မသတ်မှတ်ရသေးပါ။ SmartWallet App ထဲတွင် ထည့်သွင်းနိုင်ပါသည်။');
+    await sendTelegramMessage(chatId, '📊 ဘတ်ဂျက် မသတ်မှတ်ရသေးပါ။ NgweNote App ထဲတွင် ထည့်သွင်းနိုင်ပါသည်။');
     return;
   }
 
@@ -258,7 +305,7 @@ async function handleGoals(chatId: number, uid: string): Promise<void> {
   ]);
 
   if (goalsSnap.empty) {
-    await sendTelegramMessage(chatId, '🎯 စုငွေရည်မှန်းချက် မရှိသေးပါ။ SmartWallet App ထဲတွင် ထည့်သွင်းနိုင်ပါသည်။');
+    await sendTelegramMessage(chatId, '🎯 စုငွေရည်မှန်းချက် မရှိသေးပါ။ NgweNote App ထဲတွင် ထည့်သွင်းနိုင်ပါသည်။');
     return;
   }
 
