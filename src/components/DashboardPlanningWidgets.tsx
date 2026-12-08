@@ -89,7 +89,7 @@ export default function DashboardPlanningWidgets({
       await onRecordRecurringNow(item);
       onShowToast?.(`${item.title} (${formatAmount(item.amount)})`, 'success');
     } catch {
-      onShowToast?.(t.common.error, 'error');
+      onShowToast?.(t.records.actionError, 'error');
     } finally {
       setRecordingId(null);
     }
@@ -178,7 +178,7 @@ export default function DashboardPlanningWidgets({
       {/* Upcoming Recurring Widget */}
       <div
         id="card-recurring-overview"
-        className="rounded-xl border border-line bg-card p-4 sm:p-5 shadow-2xs flex flex-col"
+        className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-xs flex flex-col"
       >
         <div className="flex items-center justify-between mb-3.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -207,27 +207,27 @@ export default function DashboardPlanningWidgets({
             {upcomingRecurring.map((item) => (
               <div key={item.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                  <p className="text-xs font-semibold text-ink truncate">
                     {item.title}
                   </p>
-                  <div className="flex items-center gap-1.5 mt-0.5 text-[11px]">
+                  <div className="flex items-center gap-1.5 mt-0.5 text-[11px] tabular-nums">
                     <span
                       className={
                         item.isOverdue
-                          ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                          ? 'text-danger-text font-semibold'
                           : item.isDueToday
                           ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                          : 'text-slate-400 dark:text-slate-500'
+                          : 'text-subtle'
                       }
                     >
                       {item.nextDueDate}
                     </span>
-                    <span className="hidden sm:inline text-slate-300 dark:text-slate-700">•</span>
+                    <span className="hidden sm:inline text-line">•</span>
                     <span
                       className={`font-semibold ${
                         item.type === 'income'
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-slate-600 dark:text-slate-300'
+                          ? 'text-success-text'
+                          : 'text-muted'
                       }`}
                     >
                       {item.type === 'income' ? '+' : '-'}
@@ -240,7 +240,7 @@ export default function DashboardPlanningWidgets({
                     type="button"
                     onClick={() => handleRecordNow(item)}
                     disabled={recordingId === item.id}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-muted-surface hover:bg-brand-soft text-slate-700 dark:text-slate-200 hover:text-brand-text text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 flex-shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-muted-surface hover:bg-brand-soft text-ink hover:text-brand-text text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 flex-shrink-0"
                   >
                     {recordingId === item.id ? (
                       <RefreshCw className="w-3 h-3 animate-spin" />

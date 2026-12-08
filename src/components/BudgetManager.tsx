@@ -3,9 +3,19 @@ import { Budget, Category, Expense } from '../types';
 import { isDateInCurrentMonth } from '../utils/finance';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { useScrollLock } from '../hooks/useScrollLock';
-import CustomSelect from './CustomSelect';
-import { Plus, Pencil, Trash2, X, PieChart, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  Button,
+  Input,
+  Select,
+  Modal,
+  ConfirmDialog,
+  Card,
+  StatCard,
+  Badge,
+  PageHeader,
+  EmptyState,
+} from './ui';
+import { Plus, Pencil, Trash2, PieChart, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 interface BudgetManagerProps {
   budgets: Budget[];
@@ -35,7 +45,7 @@ export default function BudgetManager({
   const [monthlyLimit, setMonthlyLimit] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  useScrollLock(isModalOpen || Boolean(deletingId));
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const expenseCategories = useMemo(
     () => categories.filter((c) => c.type === 'expense'),
@@ -123,114 +133,102 @@ export default function BudgetManager({
 
   const confirmDelete = async () => {
     if (!deletingId) return;
+    setIsDeleting(true);
     try {
       await onDeleteBudget(deletingId);
       onShowToast(t.budgets.deleteSuccess, 'info');
+      setDeletingId(null);
     } catch {
       onShowToast(t.records.actionError, 'error');
     } finally {
-      setDeletingId(null);
+      setIsDeleting(false);
     }
   };
 
   return (
     <div className="space-y-6">
       {/* Header + Add Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-lg font-bold text-ink">{t.budgets.title}</h2>
-        <button
-          id="btn-add-budget"
-          type="button"
-          onClick={openAddModal}
-          disabled={availableCategories.length === 0 && !editingBudget}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand hover:bg-brand-hover px-4 py-2.5 text-xs font-semibold text-white transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 disabled:opacity-50 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{t.budgets.addBudget}</span>
-        </button>
-      </div>
+      <PageHeader
+        title={t.budgets.title}
+        action={
+          <Button
+            id="btn-add-budget"
+            size="sm"
+            onClick={openAddModal}
+            disabled={availableCategories.length === 0 && !editingBudget}
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="w-full sm:w-auto"
+          >
+            {t.budgets.addBudget}
+          </Button>
+        }
+      />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-line bg-card p-5 shadow-xs">
-          <p className="text-xs font-semibold text-muted">{t.budgets.totalBudget}</p>
-          <p className="mt-2 text-2xl font-bold text-ink tabular-nums">{formatAmount(totals.totalLimit)}</p>
-        </div>
-        <div className="rounded-2xl border border-line bg-card p-5 shadow-xs">
-          <p className="text-xs font-semibold text-muted">{t.budgets.totalSpent}</p>
-          <p className="mt-2 text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums">{formatAmount(totals.totalSpent)}</p>
-        </div>
-        <div className="rounded-2xl border border-line bg-card p-5 shadow-xs">
-          <p className="text-xs font-semibold text-muted">{t.budgets.remaining}</p>
-          <p
-            className={`mt-2 text-2xl font-bold tabular-nums ${
-              totals.remaining < 0
-                ? 'text-rose-600 dark:text-rose-400'
-                : 'text-emerald-600 dark:text-emerald-400'
-            }`}
-          >
-            {formatAmount(Math.abs(totals.remaining))}
-          </p>
-        </div>
+        <StatCard label={t.budgets.totalBudget} value={formatAmount(totals.totalLimit)} />
+        <StatCard
+          label={t.budgets.totalSpent}
+          value={formatAmount(totals.totalSpent)}
+          valueClassName="text-danger-text"
+        />
+        <StatCard
+          label={t.budgets.remaining}
+          value={formatAmount(Math.abs(totals.remaining))}
+          valueClassName={totals.remaining < 0 ? 'text-danger-text' : 'text-success-text'}
+        />
       </div>
 
       {/* Budget Cards Grid */}
       {budgetRows.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-card p-12 text-center shadow-xs">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-brand-soft text-brand-text flex items-center justify-center mb-3">
-            <PieChart className="w-6 h-6" />
-          </div>
-          <h3 className="text-sm font-bold text-ink">{t.budgets.noBudgets}</h3>
-          <p className="mt-1 text-xs text-muted max-w-sm mx-auto">{t.budgets.noBudgetsDesc}</p>
-        </div>
+        <EmptyState
+          icon={<PieChart className="w-6 h-6" />}
+          title={t.budgets.noBudgets}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {budgetRows.map((b) => {
             const isOver = b.spent > b.monthlyLimit;
             const isNear = !isOver && b.pct >= 75;
-            const barColor = isOver ? 'bg-rose-500' : isNear ? 'bg-amber-500' : 'bg-emerald-500';
-            const badgeClass = isOver
-              ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900'
-              : isNear
-              ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900'
-              : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900';
+            const barColor = isOver ? 'bg-danger' : isNear ? 'bg-amber-500' : 'bg-emerald-500';
+            const badgeVariant = isOver ? 'danger' : isNear ? 'warning' : 'success';
 
             return (
-              <div
-                key={b.id}
-                className="rounded-2xl border border-line bg-card p-5 shadow-xs space-y-4"
-              >
+              <Card key={b.id} padding="md" className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-sm font-bold text-ink">{b.category}</h3>
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}`}>
+                      <Badge variant={badgeVariant} shape="pill" bordered>
                         {isOver ? <AlertTriangle className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}
                         {isOver ? t.budgets.overBudget : isNear ? t.budgets.nearLimit : t.budgets.onTrack}
-                      </span>
+                      </Badge>
                     </div>
                     <p className="mt-1 text-xs text-muted">
-                      {t.budgets.monthlyLimit}: <span className="font-semibold text-slate-700 dark:text-slate-200">{formatAmount(b.monthlyLimit)}</span>
+                      {t.budgets.monthlyLimit}:{' '}
+                      <span className="font-semibold text-ink tabular-nums">{formatAmount(b.monthlyLimit)}</span>
                     </p>
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => openEditModal(b)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-brand-text hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       aria-label={t.common.edit}
+                      className="hover:text-brand-text"
                     >
                       <Pencil className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => setDeletingId(b.id)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       aria-label={t.common.delete}
+                      className="hover:text-danger-text"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -242,112 +240,75 @@ export default function BudgetManager({
                       style={{ width: `${Math.min(100, b.pct)}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-600 dark:text-slate-300 font-medium">
-                      {t.budgets.spentThisMonth}: <span className="font-bold">{formatAmount(b.spent)}</span> ({b.pct}%)
+                  <div className="flex items-center justify-between text-xs tabular-nums">
+                    <span className="text-muted font-medium">
+                      {t.budgets.spentThisMonth}: <span className="font-bold text-ink">{formatAmount(b.spent)}</span> ({b.pct}%)
                     </span>
-                    <span className={`font-semibold ${isOver ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    <span className={`font-semibold ${isOver ? 'text-danger-text' : 'text-success-text'}`}>
                       {isOver ? `-${formatAmount(Math.abs(b.remaining))}` : formatAmount(b.remaining)}
                     </span>
                   </div>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
       )}
 
       {/* Add/Edit Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-xl">
-            <div className="flex items-center justify-between pb-4 border-b border-line/70">
-              <h3 className="text-base font-bold text-ink">
-                {editingBudget ? t.budgets.editBudget : t.budgets.addBudget}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Modal
+        id="modal-budget-form"
+        titleId="modal-budget-title"
+        title={editingBudget ? t.budgets.editBudget : t.budgets.addBudget}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        closeLabel={t.common.cancel}
+      >
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+          <Select
+            id="budget-category"
+            label={t.common.category}
+            required
+            value={category}
+            onChange={setCategory}
+            disabled={!!editingBudget}
+            options={availableCategories.map((c) => ({ value: c.name, label: c.name }))}
+          />
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
-                  {t.common.category} *
-                </label>
-                <CustomSelect
-                  value={category}
-                  onChange={setCategory}
-                  disabled={!!editingBudget}
-                  options={availableCategories.map((c) => ({ value: c.name, label: c.name }))}
-                />
-              </div>
+          <Input
+            id="budget-monthly-limit"
+            label={`${t.budgets.monthlyLimit} (${baseCurrencySymbol.trim()})`}
+            type="number"
+            step="any"
+            min="1"
+            required
+            placeholder="0"
+            value={monthlyLimit}
+            onChange={(e) => setMonthlyLimit(e.target.value)}
+          />
 
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
-                  {t.budgets.monthlyLimit} ({baseCurrencySymbol.trim()}) *
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="1"
-                  required
-                  placeholder="0"
-                  value={monthlyLimit}
-                  onChange={(e) => setMonthlyLimit(e.target.value)}
-                  className="w-full h-10 px-3 border border-line rounded-lg text-sm text-ink bg-input focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-line/70">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                >
-                  {t.common.cancel}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
-                >
-                  {isSubmitting ? t.common.saving : t.common.save}
-                </button>
-              </div>
-            </form>
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-line/70">
+            <Button variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
+              {t.common.cancel}
+            </Button>
+            <Button type="submit" size="sm" isLoading={isSubmitting}>
+              {isSubmitting ? t.common.saving : t.common.save}
+            </Button>
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
 
       {/* Delete Confirmation Modal */}
-      {deletingId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-line bg-card p-6 shadow-xl space-y-4">
-            <p className="text-sm font-semibold text-ink">{t.budgets.deleteConfirm}</p>
-            <div className="flex gap-2.5 justify-end">
-              <button
-                type="button"
-                onClick={() => setDeletingId(null)}
-                className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={confirmDelete}
-                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer"
-              >
-                {t.common.delete}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        id="delete-budget-confirm-modal"
+        isOpen={Boolean(deletingId)}
+        onClose={() => setDeletingId(null)}
+        onConfirm={confirmDelete}
+        title={t.budgets.deleteConfirm}
+        confirmLabel={t.common.delete}
+        cancelLabel={t.common.cancel}
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

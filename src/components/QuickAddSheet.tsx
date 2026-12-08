@@ -42,7 +42,7 @@ export default function QuickAddSheet({
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [walletId, setWalletId] = useState('');
-  const [date, setDate] = useState(getLocalDateString());
+  const [date, setDate] = useState(() => getLocalDateString());
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 

@@ -14,10 +14,12 @@ interface IncomeManagerProps {
   onShowToast: (message: string, type: 'success' | 'error') => void;
 }
 
+const EMPTY_WALLETS: Wallet[] = [];
+
 export default function IncomeManager({
   incomes,
   categories,
-  wallets = [],
+  wallets = EMPTY_WALLETS,
   profile,
   onAddIncome,
   onEditIncome,

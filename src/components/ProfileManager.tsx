@@ -14,7 +14,7 @@ import {
 } from '../utils/currency';
 import type { Language } from '../i18n/translations';
 import TelegramConnectCard from './TelegramConnectCard';
-import CustomSelect from './CustomSelect';
+import { Button, Input, Select, Card } from './ui';
 
 interface ProfileManagerProps {
   profile: UserProfile | null;
@@ -257,7 +257,7 @@ export default function ProfileManager({
       {activeTab === 'preferences' && (
         <div className="space-y-5">
           {/* Language Selector Card */}
-          <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs">
+          <Card padding="none" className="p-4 sm:p-5">
             <div className="flex items-center gap-2.5 mb-3">
               <div className="w-8 h-8 rounded-lg bg-brand-soft border border-brand-border flex items-center justify-center flex-shrink-0">
                 <Languages className="w-4 h-4 text-brand-text" />
@@ -279,7 +279,7 @@ export default function ProfileManager({
                     className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                       isSelected
                         ? 'border-brand bg-brand-soft text-brand-text shadow-2xs ring-1 ring-brand/25'
-                        : 'border-line bg-muted-surface/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        : 'border-line bg-muted-surface/60 text-muted hover:text-ink hover:bg-muted-surface'
                     }`}
                   >
                     <span className="text-base leading-none">{option.flag}</span>
@@ -288,11 +288,11 @@ export default function ProfileManager({
                 );
               })}
             </div>
-          </div>
+          </Card>
 
           {/* Theme Appearance Card */}
           {onChangeTheme && (
-            <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs">
+            <Card padding="none" className="p-4 sm:p-5">
               <h3 className="text-sm font-bold text-ink mb-3">{t.profile.themeTitle}</h3>
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                 {[
@@ -311,60 +311,55 @@ export default function ProfileManager({
                       className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                         isSelected
                           ? 'border-brand bg-brand-soft text-brand-text shadow-2xs ring-1 ring-brand/25'
-                          : 'border-line bg-muted-surface/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          : 'border-line bg-muted-surface/60 text-muted hover:text-ink hover:bg-muted-surface'
                       }`}
                     >
-                      <IconComp className={`w-4 h-4 ${isSelected ? 'text-brand-text' : 'text-slate-400 dark:text-slate-500'}`} />
+                      <IconComp className={`w-4 h-4 ${isSelected ? 'text-brand-text' : 'text-subtle'}`} />
                       <span>{option.label}</span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </Card>
           )}
 
           {/* Multi-Currency Card */}
-          <form
-            onSubmit={handleSaveCurrency}
-            className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs space-y-4"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center flex-shrink-0">
-                  <Coins className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <Card padding="none" className="p-4 sm:p-5">
+            <form onSubmit={handleSaveCurrency} className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center flex-shrink-0">
+                    <Coins className="w-4 h-4 text-success-text" />
+                  </div>
+                  <h3 className="text-sm font-bold text-ink">{t.profile.currencyTitle}</h3>
                 </div>
-                <h3 className="text-sm font-bold text-ink">{t.profile.currencyTitle}</h3>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    id="btn-sync-live-rates"
+                    type="button"
+                    onClick={handleSyncLiveRates}
+                    disabled={isSyncingRates}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-text hover:opacity-80 transition-opacity cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${isSyncingRates ? 'animate-spin' : ''}`} />
+                    {language === 'mm' ? 'Live နှုန်းထားရယူမည်' : 'Sync Live'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetRates}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-brand-text transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    {t.profile.resetRates}
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <button
-                  id="btn-sync-live-rates"
-                  type="button"
-                  onClick={handleSyncLiveRates}
-                  disabled={isSyncingRates}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-text hover:opacity-80 transition-opacity cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-3 h-3 ${isSyncingRates ? 'animate-spin' : ''}`} />
-                  {language === 'mm' ? 'Live နှုန်းထားရယူမည်' : 'Sync Live'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetRates}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-brand-text transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  {t.profile.resetRates}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
-                  {t.profile.baseCurrency}
-                </label>
-                <CustomSelect
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Select
                   id="select-base-currency"
+                  label={t.profile.baseCurrency}
                   value={currency}
                   onChange={(val) => setCurrency(val as CurrencyCode)}
                   options={CURRENCY_LIST.map((c) => ({
@@ -372,14 +367,10 @@ export default function ProfileManager({
                     label: language === 'mm' ? c.nameMm : c.nameEn,
                   }))}
                 />
-              </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
-                  {t.profile.displayCurrency}
-                </label>
-                <CustomSelect
+                <Select
                   id="select-display-currency"
+                  label={t.profile.displayCurrency}
                   value={displayCurrency}
                   onChange={(val) => setDisplayCurrency(val as CurrencyCode)}
                   options={CURRENCY_LIST.map((c) => ({
@@ -388,44 +379,44 @@ export default function ProfileManager({
                   }))}
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-2">
-                {t.profile.exchangeRates}
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {CURRENCY_LIST.filter((c) => c.code !== 'MMK').map((c) => (
-                  <div key={c.code} className="flex items-center gap-1.5 rounded-lg border border-line bg-muted-surface/60 px-2.5 py-1.5">
-                    <span className="text-xs font-bold text-slate-600 dark:text-slate-300 w-9 flex-shrink-0">{c.code}</span>
-                    <input
-                      type="number"
-                      step="any"
-                      min="0.0001"
-                      value={ratesForm[c.code]}
-                      onChange={(e) =>
-                        setRatesForm((prev) => ({ ...prev, [c.code]: e.target.value }))
-                      }
-                      className="w-full bg-transparent text-right text-xs font-semibold text-ink focus:outline-none"
-                      required
-                    />
-                  </div>
-                ))}
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-2">
+                  {t.profile.exchangeRates}
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {CURRENCY_LIST.filter((c) => c.code !== 'MMK').map((c) => (
+                    <div key={c.code} className="flex items-center gap-1.5 rounded-lg border border-line bg-muted-surface/60 px-2.5 py-1.5">
+                      <span className="text-xs font-bold text-muted w-9 flex-shrink-0">{c.code}</span>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0.0001"
+                        value={ratesForm[c.code]}
+                        onChange={(e) =>
+                          setRatesForm((prev) => ({ ...prev, [c.code]: e.target.value }))
+                        }
+                        className="w-full bg-transparent text-right text-xs font-semibold text-ink tabular-nums focus:outline-none"
+                        required
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="flex justify-end pt-2 border-t border-line/70">
-              <button
-                id="btn-save-currency"
-                type="submit"
-                disabled={isSavingCurrency}
-                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-brand text-xs font-semibold text-white hover:bg-brand-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-              >
-                {isSavingCurrency ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : null}
-                {t.profile.saveCurrency}
-              </button>
-            </div>
-          </form>
+              <div className="flex justify-end pt-2 border-t border-line/70">
+                <Button
+                  id="btn-save-currency"
+                  type="submit"
+                  size="sm"
+                  isLoading={isSavingCurrency}
+                  className="w-full sm:w-auto"
+                >
+                  {t.profile.saveCurrency}
+                </Button>
+              </div>
+            </form>
+          </Card>
 
           {/* Telegram Bot Connect Card */}
           <TelegramConnectCard profile={profile} onShowToast={onShowToast} />
@@ -434,7 +425,7 @@ export default function ProfileManager({
 
       {/* profile form */}
       {activeTab === 'profile' && (
-      <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs">
+      <Card padding="none" className="p-4 sm:p-5">
 
         <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
           {/* avatar picker */}
@@ -497,59 +488,41 @@ export default function ProfileManager({
 
           {/* form details */}
           <div className="space-y-4">
-            {/* full name */}
-            <div>
-              <label htmlFor="p-fullName" className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
-                {t.profile.fullNameLabel}
-              </label>
-              <div className="relative">
-                <User className="absolute left-3.5 top-3 sm:top-2.5 h-4 w-4 text-slate-400" />
-                <input
-                  id="p-fullName"
-                  type="text"
-                  required
-                  placeholder={t.profile.fullNamePlaceholder}
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-2.5 sm:py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-base sm:text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
-                />
-              </div>
-            </div>
+            <Input
+              id="p-fullName"
+              label={t.profile.fullNameLabel}
+              type="text"
+              required
+              placeholder={t.profile.fullNamePlaceholder}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              leftIcon={<User className="h-4 w-4" />}
+            />
 
-            <div>
-              {/* monthly income goal */}
-              <div>
-                <label htmlFor="p-monthlyGoal" className="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">
-                  {t.profile.monthlyGoalLabel}
-                </label>
-                <div className="relative">
-                  <Award className="absolute left-3.5 top-3 sm:top-2.5 h-4 w-4 text-slate-400" />
-                  <input
-                    id="p-monthlyGoal"
-                    type="number"
-                    placeholder={t.profile.monthlyGoalPlaceholder}
-                    value={monthlyGoal}
-                    onChange={(e) => setMonthlyGoal(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2.5 sm:py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-base sm:text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
+            <Input
+              id="p-monthlyGoal"
+              label={t.profile.monthlyGoalLabel}
+              type="number"
+              placeholder={t.profile.monthlyGoalPlaceholder}
+              value={monthlyGoal}
+              onChange={(e) => setMonthlyGoal(e.target.value)}
+              leftIcon={<Award className="h-4 w-4" />}
+            />
           </div>
 
           <div className="flex justify-end pt-4 border-t border-line/70">
-            <button
+            <Button
               id="btn-save-profile"
               type="submit"
-              disabled={isSaving}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-brand text-sm font-medium text-white hover:bg-brand-hover transition-colors flex items-center justify-center gap-1.5 focus:outline-none cursor-pointer min-h-[44px]"
+              size="md"
+              isLoading={isSaving}
+              className="w-full sm:w-auto"
             >
-              {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
               {t.profile.saveProfile}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
       )}
     </div>
   );

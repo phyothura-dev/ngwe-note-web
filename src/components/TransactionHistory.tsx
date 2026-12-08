@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useDeferredValue } from 'react';
 import { useCachedState } from '../hooks/useCachedState';
 import {
   Search,
@@ -17,7 +17,7 @@ import { exportTransactionsToCSV } from '../utils/export';
 import { getCurrentMonthRange } from '../utils/finance';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
-import CustomSelect from './CustomSelect';
+import { Button, Input, Select, Card, EmptyState } from './ui';
 
 type TxSortField = 'type' | 'title' | 'category' | 'wallet' | 'date' | 'amount';
 type SortOrder = 'asc' | 'desc';
@@ -31,11 +31,13 @@ interface TransactionHistoryProps {
   onShowToast?: (message: string, type: 'success' | 'error' | 'info') => void;
 }
 
+const EMPTY_WALLETS: Wallet[] = [];
+
 export default function TransactionHistory({
   incomes,
   expenses,
   categories: _categories,
-  wallets = [],
+  wallets = EMPTY_WALLETS,
   profile: _profile,
   onShowToast,
 }: TransactionHistoryProps) {
@@ -47,6 +49,7 @@ export default function TransactionHistory({
 
   // filter state (cached)
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   const [typeFilter, setTypeFilter] = useCachedState<'all' | 'income' | 'expense'>('history:type', 'all');
   const [walletFilter, setWalletFilter] = useCachedState('history:wallet', 'all');
   const [startDate, setStartDate] = useCachedState('history:startDate', currentMonth.start);
@@ -69,13 +72,20 @@ export default function TransactionHistory({
     return list;
   }, [incomes, expenses]);
 
+  const walletLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const w of wallets) {
+      map.set(w.id, getWalletLabel(w.type, w.name));
+    }
+    return map;
+  }, [wallets]);
+
   const getWalletName = (wId?: string) => {
     if (!wId) {
       const def = wallets[0];
-      return def ? getWalletLabel(def.type, def.name) : null;
+      return def ? walletLabelMap.get(def.id) ?? null : null;
     }
-    const found = wallets.find((w) => w.id === wId);
-    return found ? getWalletLabel(found.type, found.name) : null;
+    return walletLabelMap.get(wId) ?? null;
   };
 
   // column sorting
@@ -105,8 +115,8 @@ export default function TransactionHistory({
     let list = [...allTransactions];
 
     // search filter
-    if (search.trim()) {
-      const q = search.toLowerCase();
+    if (deferredSearch.trim()) {
+      const q = deferredSearch.toLowerCase();
       list = list.filter(
         (tx) =>
           tx.title.toLowerCase().includes(q) ||
@@ -160,7 +170,7 @@ export default function TransactionHistory({
     });
 
     return list;
-  }, [allTransactions, search, typeFilter, walletFilter, startDate, endDate, wallets, sortField, sortOrder]);
+  }, [allTransactions, deferredSearch, typeFilter, walletFilter, startDate, endDate, wallets, sortField, sortOrder]);
 
   // reset page on filter change
   useEffect(() => {
@@ -233,118 +243,117 @@ export default function TransactionHistory({
   return (
     <div className="space-y-6">
       {/* Search & Filter Header Container */}
-      <div className="bg-card rounded-2xl border border-line p-4 sm:p-5 space-y-3.5 shadow-xs">
+      <Card padding="none" className="p-4 sm:p-5 space-y-3.5">
         {/* Title & Export Action Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 className="font-bold text-ink text-base">{t.transactions.title}</h3>
 
-          <button
+          <Button
             id="btn-export-excel"
-            type="button"
+            size="sm"
             onClick={handleExportExcel}
             disabled={filteredTransactions.length === 0}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-all focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs self-stretch sm:self-auto"
+            leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 flex-shrink-0" />}
             title={t.common.exportCsv}
+            className="bg-emerald-600 hover:bg-emerald-700 self-stretch sm:self-auto"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>{t.common.exportCsv}</span>
-          </button>
+            {t.common.exportCsv}
+          </Button>
         </div>
 
         {/* Filter Controls Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
           {/* Search */}
-          <div className={`relative sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-5'}`}>
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-subtle" />
-            <input
-              id="tx-search-input"
-              type="text"
-              placeholder={t.common.search}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-9 pl-9 pr-3 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink placeholder:text-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all"
-            />
-          </div>
+          <Input
+            id="tx-search-input"
+            size="sm"
+            type="text"
+            placeholder={t.common.search}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            leftIcon={<Search className="h-3.5 w-3.5" />}
+            containerClassName={`sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-5'}`}
+          />
 
           {/* Type Filter Select */}
-          <div className={wallets.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}>
-            <CustomSelect
-              id="tx-filter-type"
-              size="sm"
-              value={typeFilter}
-              onChange={(val) => setTypeFilter(val as 'all' | 'income' | 'expense')}
-              options={[
-                { value: 'all', label: `${t.transactions.typeLabel}: ${t.common.all}` },
-                { value: 'income', label: t.transactions.incomeBadge },
-                { value: 'expense', label: t.transactions.expenseBadge },
-              ]}
-            />
-          </div>
+          <Select
+            id="tx-filter-type"
+            size="sm"
+            value={typeFilter}
+            onChange={(val) => setTypeFilter(val as 'all' | 'income' | 'expense')}
+            containerClassName={wallets.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}
+            options={[
+              { value: 'all', label: `${t.transactions.typeLabel}: ${t.common.all}` },
+              { value: 'income', label: t.transactions.incomeBadge },
+              { value: 'expense', label: t.transactions.expenseBadge },
+            ]}
+          />
 
           {/* Wallet Filter Select */}
           {wallets.length > 0 && (
-            <div className="lg:col-span-3">
-              <CustomSelect
-                id="tx-filter-wallet"
-                size="sm"
-                value={walletFilter}
-                onChange={setWalletFilter}
-                options={[
-                  { value: 'all', label: t.records.allWallets },
-                  ...wallets.map((w) => ({
-                    value: w.id,
-                    label: getWalletLabel(w.type, w.name),
-                  })),
-                ]}
-              />
-            </div>
+            <Select
+              id="tx-filter-wallet"
+              size="sm"
+              value={walletFilter}
+              onChange={setWalletFilter}
+              containerClassName="lg:col-span-3"
+              options={[
+                { value: 'all', label: t.records.allWallets },
+                ...wallets.map((w) => ({
+                  value: w.id,
+                  label: getWalletLabel(w.type, w.name),
+                })),
+              ]}
+            />
           )}
 
           {/* Date Range Inputs */}
           <div className={`flex items-center gap-1.5 sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-3' : 'lg:col-span-4'}`}>
-            <div className="relative flex-1 min-w-0">
-              <input
-                id="tx-start-date"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                title="စတင်ရက်"
-                className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
-              />
-            </div>
+            <Input
+              id="tx-start-date"
+              size="sm"
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              title="စတင်ရက်"
+              containerClassName="flex-1 min-w-0"
+              className="px-2.5"
+            />
             <span className="text-subtle text-xs font-semibold select-none flex-shrink-0">–</span>
-            <div className="relative flex-1 min-w-0">
-              <input
-                id="tx-end-date"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                title="ပြီးဆုံးရက်"
-                className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
-              />
-            </div>
+            <Input
+              id="tx-end-date"
+              size="sm"
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              title="ပြီးဆုံးရက်"
+              containerClassName="flex-1 min-w-0"
+              className="px-2.5"
+            />
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Transactions Data Table */}
-      <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
+      <Card padding="none" className="overflow-hidden">
         {filteredTransactions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-20 px-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted-surface text-muted mb-4">
-              <Clock className="w-6 h-6" />
-            </div>
-            <h4 className="font-semibold text-ink text-base">{t.transactions.noTransactions}</h4>
-            {allTransactions.length > 0 && (
-              <button
-                id="btn-reset-filters-empty-state"
-                onClick={handleClearFilters}
-                className="mt-4 rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink bg-card hover:bg-muted-surface transition-colors cursor-pointer"
-              >
-                {t.common.clearFilters}
-              </button>
-            )}
-          </div>
+          <EmptyState
+            variant="embedded"
+            icon={<Clock className="w-6 h-6" />}
+            title={t.transactions.noTransactions}
+            action={
+              allTransactions.length > 0 ? (
+                <Button
+                  id="btn-reset-filters-empty-state"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearFilters}
+                >
+                  {t.common.clearFilters}
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           <>
             {/* Desktop Table */}
@@ -619,7 +628,7 @@ export default function TransactionHistory({
             />
           </>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

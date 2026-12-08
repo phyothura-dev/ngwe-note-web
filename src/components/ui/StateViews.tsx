@@ -17,7 +17,9 @@ export function LoadingState({
         className="min-h-screen bg-paper flex flex-col items-center justify-center p-6 transition-colors"
       >
         <div className="flex items-center gap-2.5 text-muted text-sm font-medium">
-          <RefreshCw className="w-5 h-5 animate-spin text-brand-text" />
+          <span className="inline-flex animate-spin text-brand-text">
+            <RefreshCw className="w-5 h-5" />
+          </span>
           <span>{message}</span>
         </div>
       </div>
@@ -30,7 +32,9 @@ export function LoadingState({
       aria-live="polite"
       className="flex flex-col items-center justify-center py-24 text-muted"
     >
-      <RefreshCw className="w-6 h-6 animate-spin text-brand-text mb-2.5" />
+      <span className="inline-flex animate-spin text-brand-text mb-2.5">
+        <RefreshCw className="w-6 h-6" />
+      </span>
       <p className="text-xs font-medium">{message}</p>
     </div>
   );
@@ -41,18 +45,35 @@ export function EmptyState({
   title,
   description,
   action,
+  variant = 'card',
+  tone = 'brand',
+  className = '',
 }: {
   icon?: ReactNode;
   title: string;
   description?: string;
   action?: ReactNode;
+  variant?: 'card' | 'embedded';
+  tone?: 'brand' | 'neutral';
+  className?: string;
 }) {
+  const containerStyle =
+    variant === 'card'
+      ? 'rounded-2xl border border-line bg-card shadow-xs'
+      : '';
+  const iconStyle =
+    tone === 'brand'
+      ? 'bg-brand-soft text-brand-text'
+      : 'bg-muted-surface text-subtle';
+
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-4 rounded-xl border border-dashed border-line bg-card/80">
-      <div className="w-11 h-11 rounded-lg bg-muted-surface text-muted flex items-center justify-center mb-3 border border-line">
-        {icon || <Inbox className="w-5 h-5" />}
+    <div
+      className={`flex flex-col items-center justify-center text-center py-14 px-4 ${containerStyle} ${className}`}
+    >
+      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3 ${iconStyle}`}>
+        {icon || <Inbox className="w-6 h-6" />}
       </div>
-      <h3 className="font-serif-display text-base font-semibold text-ink">{title}</h3>
+      <h3 className="text-sm font-bold text-ink">{title}</h3>
       {description && (
         <p className="mt-1 text-xs text-muted max-w-sm leading-relaxed">
           {description}

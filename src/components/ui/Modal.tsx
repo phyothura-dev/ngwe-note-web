@@ -44,12 +44,12 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 dark:bg-black/60 backdrop-blur-xs overscroll-contain"
     >
       <div
-        className={`relative w-full ${maxWidthClass} bg-card border border-line rounded-t-2xl sm:rounded-xl shadow-xl max-h-[90dvh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] animate-in fade-in zoom-in-95 duration-150`}
+        className={`relative w-full ${maxWidthClass} bg-card border border-line rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[90dvh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] animate-in fade-in zoom-in-95 duration-150`}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-line flex-shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-line flex-shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             {icon && (
-              <div className="p-1.5 rounded-md bg-brand-soft text-brand-text flex-shrink-0">
+              <div className="p-1.5 rounded-lg bg-brand-soft text-brand-text flex-shrink-0">
                 {icon}
               </div>
             )}
@@ -64,7 +64,7 @@ export function Modal({
             type="button"
             aria-label={closeLabel}
             onClick={onClose}
-            className="text-muted hover:text-ink p-2 rounded-md hover:bg-muted-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 transition-colors cursor-pointer"
+            className="text-muted hover:text-ink p-2 rounded-xl hover:bg-muted-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

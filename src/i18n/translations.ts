@@ -95,6 +95,37 @@ export interface Translations {
     signUpError: string;
     googleError: string;
   };
+  landing: {
+    badge: string;
+    heroTitle: string;
+    heroHighlight: string;
+    heroSubtitle: string;
+    getStarted: string;
+    signIn: string;
+    backToHome: string;
+    featuresHeading: string;
+    featuresSubheading: string;
+    f1Title: string;
+    f1Desc: string;
+    f2Title: string;
+    f2Desc: string;
+    f3Title: string;
+    f3Desc: string;
+    f4Title: string;
+    f4Desc: string;
+    f5Title: string;
+    f5Desc: string;
+    f6Title: string;
+    f6Desc: string;
+    ctaTitle: string;
+    ctaSubtitle: string;
+    previewBalanceLabel: string;
+    previewIncomeLabel: string;
+    previewExpenseLabel: string;
+    previewBudgetLabel: string;
+    previewGoalLabel: string;
+    footerNote: string;
+  };
   profile: {
     tabProfile: string;
     tabPreferences: string;
@@ -514,6 +545,37 @@ export const translations: Record<Language, Translations> = {
       signUpError: 'အကောင့်ဖွင့်ရာတွင် အမှားဖြစ်ပေါ်ခဲ့ပါသည်။',
       googleError: 'Google အကောင့်ဖြင့် ဝင်ရောက်ခြင်း မအောင်မြင်ပါ',
     },
+    landing: {
+      badge: 'ကိုယ်ပိုင်ငွေကြေး စီမံခန့်ခွဲမှု',
+      heroTitle: 'နေ့စဉ် ဝင်ငွေထွက်ငွေများကို',
+      heroHighlight: 'တိကျစွာ မှတ်တမ်းတင် စီမံပါ',
+      heroSubtitle: 'ပိုက်ဆံအိတ်များ၊ လစဉ်ဘတ်ဂျက်၊ ချေးငွေနှင့် ငွေစုရည်မှန်းချက်များကို မြန်မာ/အင်္ဂလိပ် ၂ ဘာသာဖြင့် တစ်နေရာတည်းတွင် လွယ်ကူစွာ ထိန်းချုပ်နိုင်ပါသည်။',
+      getStarted: 'အခမဲ့ စတင်သုံးမည်',
+      signIn: 'အကောင့်ဝင်မည်',
+      backToHome: 'မူလစာမျက်နှာသို့',
+      featuresHeading: 'လိုအပ်သမျှ ငွေကြေးစီမံမှု တစ်နေရာတည်းမှာ',
+      featuresSubheading: 'ရှုပ်ထွေးမှုမရှိဘဲ နေ့စဉ် ငွေစာရင်းမှတ်တမ်းမှသည် လစဉ်ဘတ်ဂျက်နှင့် ငွေစုပန်းတိုင်အထိ စနစ်တကျ စီမံနိုင်ပါသည်။',
+      f1Title: 'ဝင်ငွေ / ထွက်ငွေ မှတ်တမ်း',
+      f1Desc: 'နေ့စဉ် အသုံးစရိတ်နှင့် ဝင်ငွေများကို အမျိုးအစား၊ ရက်စွဲအလိုက် မြန်ဆန်စွာ မှတ်တမ်းတင် ရှာဖွေနိုင်ခြင်း။',
+      f2Title: 'ပိုက်ဆံအိတ်နှင့် ငွေလွှဲမှု',
+      f2Desc: 'ငွေသား၊ KBZPay၊ WavePay နှင့် ဘဏ်အကောင့်များ၏ လက်ကျန်ငွေကို တစ်ပြိုင်နက် စစ်ဆေးနိုင်ခြင်း။',
+      f3Title: 'လစဉ်ဘတ်ဂျက် ထိန်းချုပ်မှု',
+      f3Desc: 'ကဏ္ဍတစ်ခုချင်းစီအတွက် လစဉ်သုံးငွေ ကန့်သတ်ချက်သတ်မှတ်ပြီး ကျော်လွန်မှုကို သတိပေးခြင်း။',
+      f4Title: 'ချေးငွေနှင့် ငွေစုရည်မှန်းချက်',
+      f4Desc: 'ပေးရန်/ရရန် ချေးငွေများ၊ ပြန်ဆပ်မှုမှတ်တမ်းနှင့် အနာဂတ် ငွေစုပန်းတိုင်များကို ခြေရာခံနိုင်ခြင်း။',
+      f5Title: 'Multi-Currency & MM / EN',
+      f5Desc: 'MMK, USD, THB, SGD, JPY ငွေကြေးပြောင်းလဲတွက်ချက်မှုနှင့် မြန်မာ/အင်္ဂလိပ် ၂ ဘာသာ အသုံးပြုနိုင်ခြင်း။',
+      f6Title: 'Telegram Bot & Offline PWA',
+      f6Desc: 'Telegram မှတစ်ဆင့် စာရင်းသွင်းနိုင်ခြင်းနှင့် ဖုန်း/ကွန်ပျူတာတွင် App ကဲ့သို့ Offline သုံးနိုင်ခြင်း။',
+      ctaTitle: 'သင့်ငွေကြေးစီမံခန့်ခွဲမှုကို ယနေ့ပဲ စတင်လိုက်ပါ',
+      ctaSubtitle: 'အကောင့်အသစ်ဖွင့်ပြီး စက္ကန့်ပိုင်းအတွင်း စတင်မှတ်တမ်းတင်နိုင်ပါသည်။',
+      previewBalanceLabel: 'စုစုပေါင်း လက်ကျန်ငွေ',
+      previewIncomeLabel: 'ယခုလ ဝင်ငွေ',
+      previewExpenseLabel: 'ယခုလ ထွက်ငွေ',
+      previewBudgetLabel: 'လစဉ်ဘတ်ဂျက်',
+      previewGoalLabel: 'ငွေစုရည်မှန်းချက်',
+      footerNote: 'Ngwe Note — Personal Finance Hub',
+    },
     profile: {
       tabProfile: 'ကိုယ်ရေးအချက်အလက်',
       tabPreferences: 'အပြင်အဆင်နှင့် ချိတ်ဆက်မှု',
@@ -930,6 +992,37 @@ export const translations: Record<Language, Translations> = {
       operationNotAllowed: 'Email/Password sign-in is disabled.',
       signUpError: 'Failed to create account.',
       googleError: 'Google sign-in failed',
+    },
+    landing: {
+      badge: 'Personal Finance Hub',
+      heroTitle: 'Track daily cashflow',
+      heroHighlight: 'with warm editorial clarity',
+      heroSubtitle: 'Manage your wallets, monthly budgets, loans, recurring bills, and savings goals in one bilingual workspace built for everyday life.',
+      getStarted: 'Get Started Free',
+      signIn: 'Sign In',
+      backToHome: 'Back to Home',
+      featuresHeading: 'Everything you need in one calm workspace',
+      featuresSubheading: 'From quick daily expense logging to multi-wallet balances, budgets, and savings milestones.',
+      f1Title: 'Income & Expense Ledger',
+      f1Desc: 'Log, filter, sort, and export daily transactions by category, wallet, and date range in seconds.',
+      f2Title: 'Multi-Wallet & Transfers',
+      f2Desc: 'Track Cash, KBZPay, WavePay, and bank accounts together with instant wallet-to-wallet transfers.',
+      f3Title: 'Monthly Budgets',
+      f3Desc: 'Set category spending limits with real-time progress bars and early warning indicators.',
+      f4Title: 'Loans & Savings Goals',
+      f4Desc: 'Keep track of receivables, payables, partial repayments, and your long-term savings targets.',
+      f5Title: 'Multi-Currency & Bilingual',
+      f5Desc: 'Switch effortlessly between MMK, USD, THB, SGD, JPY and Myanmar / English interfaces.',
+      f6Title: 'Telegram Bot & Offline PWA',
+      f6Desc: 'Record transactions via Telegram Bot and install Ngwe Note as a fast offline-ready web app.',
+      ctaTitle: 'Take control of your personal finances today',
+      ctaSubtitle: 'Create your free account in seconds and start organizing your cashflow.',
+      previewBalanceLabel: 'Total Balance',
+      previewIncomeLabel: 'This Month Income',
+      previewExpenseLabel: 'This Month Expenses',
+      previewBudgetLabel: 'Monthly Budget',
+      previewGoalLabel: 'Emergency Fund',
+      footerNote: 'Ngwe Note — Personal Finance Hub',
     },
     profile: {
       tabProfile: 'Profile',

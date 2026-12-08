@@ -316,7 +316,7 @@ export default function Dashboard({
       {/* Overview Metric Cards (Hero) */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-5">
         {/* Total Assets Balance Card */}
-        <div id="card-total-balance" className="rounded-xl border border-line bg-gradient-to-br from-brand-soft/60 via-card to-card p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all duration-200">
+        <div id="card-total-balance" className="rounded-2xl border border-line bg-gradient-to-br from-brand-soft/60 via-card to-card p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
               {t.dashboard.totalBalance}
@@ -348,7 +348,7 @@ export default function Dashboard({
           </div>
 
           {/* Mobile-First Thumb-Zone Quick Actions Strip */}
-          <div className="mt-3.5 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 grid grid-cols-3 gap-2 sm:hidden">
+          <div className="mt-3.5 pt-3 border-t border-line/70 grid grid-cols-3 gap-2 sm:hidden">
             <button
               type="button"
               onClick={() => (onOpenQuickAdd ? onOpenQuickAdd('income') : onChangeTab('incomes'))}
@@ -476,32 +476,32 @@ export default function Dashboard({
         <div
           id="dash-loan-overview-strip"
           onClick={() => onChangeTab('loans')}
-          className="bg-card rounded-xl border border-line px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer group"
+          className="bg-card rounded-2xl border border-line px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:border-brand-border transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand-text">
               <HandCoins className="h-4 w-4" />
             </div>
             <div>
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+              <span className="text-xs font-semibold text-ink">
                 {t.nav.loans}
               </span>
-              <span className="text-[11px] font-medium text-slate-400 ml-1.5">
+              <span className="text-[11px] font-medium text-subtle ml-1.5 tabular-nums">
                 ({loanStats.active} {language === 'mm' ? 'ခု ဆပ်ရန်ကျန်' : 'active'})
               </span>
             </div>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 text-xs pt-1 sm:pt-0 border-t sm:border-t-0 border-line/70">
+          <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 text-xs pt-1 sm:pt-0 border-t sm:border-t-0 border-line/70 tabular-nums">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-medium">{t.dashboard.toReceive}:</span>
-              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-subtle font-medium">{t.dashboard.toReceive}:</span>
+              <span className="font-bold text-success-text">
                 {currencySymbol}{convertFromBase(loanStats.lent).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
-            <div className="h-3 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block" />
+            <div className="h-3 w-px bg-line hidden sm:block" />
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-medium">{t.dashboard.toPay}:</span>
+              <span className="text-subtle font-medium">{t.dashboard.toPay}:</span>
               <span className="font-bold text-amber-600 dark:text-amber-400">
                 {currencySymbol}{convertFromBase(loanStats.borrowed).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
@@ -514,24 +514,24 @@ export default function Dashboard({
       {/* Visual Charts Section */}
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Monthly Income vs Expense Chart */}
-        <div id="card-monthly-chart" className="rounded-xl border border-line bg-card p-4 sm:p-6 lg:col-span-2 flex flex-col min-h-[300px] sm:h-[360px]">
+        <div id="card-monthly-chart" className="rounded-2xl border border-line bg-card p-4 sm:p-6 shadow-xs lg:col-span-2 flex flex-col min-h-[300px] sm:h-[360px]">
           <div className="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="font-semibold text-ink text-sm">{t.dashboard.incomeVsExpense}</h2>
             <div className="flex items-center gap-3 text-xs">
               <div className="flex items-center gap-1.5">
                 <div className="w-2.5 h-2.5 bg-brand rounded-sm" />
-                <span className="text-slate-600 dark:text-slate-300 font-medium">{t.dashboard.incomeLabel}</span>
+                <span className="text-muted font-medium">{t.dashboard.incomeLabel}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 bg-rose-500 rounded-sm" />
-                <span className="text-slate-600 dark:text-slate-300 font-medium">{t.dashboard.expenseLabel}</span>
+                <div className="w-2.5 h-2.5 bg-danger rounded-sm" />
+                <span className="text-muted font-medium">{t.dashboard.expenseLabel}</span>
               </div>
             </div>
           </div>
           <div className="flex-1 min-h-[220px] w-full">
             {incomes.length === 0 && expenses.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center p-4">
-                <Activity className="h-10 w-10 text-slate-300 dark:text-slate-600 mb-2" />
+                <Activity className="h-10 w-10 text-subtle/60 mb-2" />
                 <p className="text-sm text-muted">{t.dashboard.noTransactions}</p>
               </div>
             ) : (
@@ -561,17 +561,17 @@ export default function Dashboard({
         </div>
 
         {/* Expenses by Category Pie Chart (Reflecting Period) */}
-        <div id="card-category-chart" className="rounded-xl border border-line bg-card p-4 sm:p-6 flex flex-col min-h-[300px] sm:h-[360px]">
+        <div id="card-category-chart" className="rounded-2xl border border-line bg-card p-4 sm:p-6 shadow-xs flex flex-col min-h-[300px] sm:h-[360px]">
           <div className="mb-3 sm:mb-4 flex items-center justify-between">
             <h2 className="font-semibold text-ink text-sm">{t.dashboard.expenseByCategory}</h2>
-            <span className="text-[10px] bg-muted-surface text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-medium">
+            <span className="text-[10px] bg-muted-surface text-muted px-2 py-0.5 rounded-md font-medium">
               {dateRange.label}
             </span>
           </div>
           <div className="flex-1 min-h-0 flex flex-col justify-center">
             {periodData.filteredExpenses.length === 0 ? (
               <div className="flex flex-col items-center justify-center text-center p-4">
-                <Folder className="h-10 w-10 text-slate-300 dark:text-slate-600 mb-2" />
+                <Folder className="h-10 w-10 text-subtle/60 mb-2" />
                 <p className="text-sm text-muted">{t.dashboard.noExpenseThisMonth}</p>
               </div>
             ) : (
@@ -607,8 +607,8 @@ export default function Dashboard({
                   </ResponsiveContainer>
                   {/* Center Text */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-0.5">
-                    <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">{t.common.total}</span>
-                    <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
+                    <span className="text-[9px] font-semibold text-subtle uppercase tracking-wider">{t.common.total}</span>
+                    <span className="text-sm sm:text-base font-bold text-ink tabular-nums">
                       {currencySymbol}
                       {convertFromBase(periodData.totalExpense).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                     </span>
@@ -621,10 +621,10 @@ export default function Dashboard({
                     <div key={entry.name} className="flex items-center justify-between text-xs font-medium">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                        <span className="truncate text-slate-700 dark:text-slate-200">{entry.name}</span>
+                        <span className="truncate text-ink">{entry.name}</span>
                       </div>
-                      <div className="text-muted flex-shrink-0 ml-2">
-                        {currencySymbol}{convertFromBase(entry.value).toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-slate-400 text-[10px]">({entry.percentage}%)</span>
+                      <div className="text-muted flex-shrink-0 ml-2 tabular-nums">
+                        {currencySymbol}{convertFromBase(entry.value).toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-subtle text-[10px]">({entry.percentage}%)</span>
                       </div>
                     </div>
                   ))}
@@ -647,7 +647,7 @@ export default function Dashboard({
       />
 
       {/* Recent Transactions */}
-      <div id="card-recent-transactions" className="rounded-xl border border-line bg-card p-4 sm:p-6 shadow-2xs">
+      <div id="card-recent-transactions" className="rounded-2xl border border-line bg-card p-4 sm:p-6 shadow-xs">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold text-ink text-sm">{t.dashboard.recentTransactions}</h2>
           <button
@@ -662,7 +662,7 @@ export default function Dashboard({
         <div>
           {recentTransactions.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-8">
-              <Calendar className="h-9 w-9 text-slate-300 dark:text-slate-600 mb-2" />
+              <Calendar className="h-9 w-9 text-subtle/60 mb-2" />
               <p className="text-sm text-muted">{t.dashboard.noTransactions}</p>
             </div>
           ) : (
@@ -672,15 +672,15 @@ export default function Dashboard({
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg font-bold ${
                       tx.type === 'income'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-success-text'
+                        : 'bg-danger-soft text-danger-text'
                     }`}>
                       {tx.type === 'income' ? <TrendingUp className="h-4.5 w-4.5" /> : <TrendingDown className="h-4.5 w-4.5" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{tx.title}</p>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-slate-400">
-                        <span className="bg-muted-surface px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-600 dark:text-slate-300">
+                      <p className="truncate text-sm font-semibold text-ink">{tx.title}</p>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-subtle tabular-nums">
+                        <span className="bg-muted-surface px-1.5 py-0.5 rounded-md text-[10px] font-medium text-muted">
                           {tx.category}
                         </span>
                         <span className="hidden sm:inline">•</span>
@@ -689,7 +689,7 @@ export default function Dashboard({
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className={`text-sm sm:text-base font-bold ${tx.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-100'}`}>
+                    <p className={`text-sm sm:text-base font-bold tabular-nums ${tx.type === 'income' ? 'text-success-text' : 'text-ink'}`}>
                       {tx.type === 'income' ? '+' : '-'}
                       {currencySymbol}
                       {convertFromBase(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

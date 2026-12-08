@@ -8,17 +8,20 @@ import {
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { seedNewUserData } from '../lib/seedData';
-import { Mail, Lock, User, RefreshCw, Eye, EyeOff, CheckCircle, Chrome, Languages } from 'lucide-react';
+import { Mail, Lock, User, RefreshCw, Eye, EyeOff, CheckCircle, Chrome, Languages, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { Button, Input } from './ui';
 
 interface AuthProps {
   onShowToast: (message: string, type: 'success' | 'error') => void;
+  initialMode?: 'signin' | 'signup';
+  onBackToLanding?: () => void;
 }
 
-export default function Auth({ onShowToast }: AuthProps) {
+export default function Auth({ onShowToast, initialMode = 'signin', onBackToLanding }: AuthProps) {
   const { language, toggleLanguage, t } = useLanguage();
-  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -168,12 +171,26 @@ export default function Auth({ onShowToast }: AuthProps) {
 
   return (
     <div className="relative min-h-screen bg-paper flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+      {onBackToLanding && (
+        <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
+          <button
+            id="btn-auth-back-landing"
+            type="button"
+            onClick={onBackToLanding}
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-xs font-semibold text-ink hover:bg-muted-surface shadow-2xs transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-brand-text" />
+            <span>{t.landing.backToHome}</span>
+          </button>
+        </div>
+      )}
+
       <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
         <button
           id="btn-auth-lang-toggle"
           type="button"
           onClick={toggleLanguage}
-          className="flex h-9 items-center gap-1.5 rounded-md border border-line bg-card px-3 text-xs font-semibold text-ink hover:bg-blush/60 shadow-2xs transition-colors cursor-pointer"
+          className="flex h-9 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-xs font-semibold text-ink hover:bg-muted-surface shadow-2xs transition-colors cursor-pointer"
         >
           <Languages className="h-3.5 w-3.5 text-brand-text" />
           <span>{language === 'mm' ? 'MM' : 'EN'}</span>
@@ -314,80 +331,56 @@ export default function Auth({ onShowToast }: AuthProps) {
               className="space-y-5"
             >
               {mode === 'signup' && (
-                <div>
-                  <label htmlFor="full-name" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                    {t.auth.fullNameLabel}
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-slate-400" />
-                    </div>
-                    <input
-                      id="full-name"
-                      name="fullName"
-                      type="text"
-                      required
-                      placeholder={t.auth.fullNamePlaceholder}
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
-                    />
-                  </div>
-                </div>
+                <Input
+                  id="full-name"
+                  name="fullName"
+                  label={t.auth.fullNameLabel}
+                  type="text"
+                  required
+                  placeholder={t.auth.fullNamePlaceholder}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  leftIcon={<User className="h-5 w-5" />}
+                />
               )}
 
-              <div>
-                <label htmlFor="email" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                  {t.auth.emailLabel}
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-5 w-5 text-slate-400" />
-                  </div>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    placeholder={t.auth.emailPlaceholder}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
-                  />
-                </div>
-              </div>
+              <Input
+                id="email"
+                name="email"
+                label={t.auth.emailLabel}
+                type="email"
+                autoComplete="email"
+                required
+                placeholder={t.auth.emailPlaceholder}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                leftIcon={<Mail className="h-5 w-5" />}
+              />
 
               {mode !== 'forgot' && (
-                <div>
-                  <label htmlFor="password" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                    {t.auth.passwordLabel}
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="h-5 w-5 text-slate-400" />
-                    </div>
-                    <input
-                      id="password"
-                      name="password"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                      required
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="block w-full pl-10 pr-10 py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors"
-                    />
+                <Input
+                  id="password"
+                  name="password"
+                  label={t.auth.passwordLabel}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  required
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  leftIcon={<Lock className="h-5 w-5" />}
+                  rightElement={
                     <button
                       id="toggle-show-password"
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="text-subtle hover:text-ink focus:outline-none cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </button>
-                  </div>
-                </div>
+                  }
+                />
               )}
 
               {mode === 'signin' && (
@@ -408,24 +401,19 @@ export default function Auth({ onShowToast }: AuthProps) {
                 </div>
               )}
 
-              <div>
-                <button
-                  id="btn-submit-auth"
-                  type="submit"
-                  disabled={loading}
-                  className="w-full flex justify-center py-2 px-4 rounded-lg text-sm font-medium text-white bg-brand hover:bg-brand-hover focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                >
-                  {loading ? (
-                    <RefreshCw className="w-5 h-5 animate-spin" />
-                  ) : mode === 'signin' ? (
-                    t.auth.signInBtn
-                  ) : mode === 'signup' ? (
-                    t.auth.signUpBtn
-                  ) : (
-                    t.auth.sendResetBtn
-                  )}
-                </button>
-              </div>
+              <Button
+                id="btn-submit-auth"
+                type="submit"
+                size="md"
+                isLoading={loading}
+                className="w-full"
+              >
+                {mode === 'signin'
+                  ? t.auth.signInBtn
+                  : mode === 'signup'
+                  ? t.auth.signUpBtn
+                  : t.auth.sendResetBtn}
+              </Button>
 
               {mode !== 'forgot' && (
                 <>

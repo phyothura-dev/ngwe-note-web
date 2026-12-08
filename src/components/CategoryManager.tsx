@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Trash2, Edit3, Check, X, Plus } from 'lucide-react';
+import { Trash2, Edit3, Check, X, Plus, Folder } from 'lucide-react';
 import { Category, CategoryType } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useScrollLock } from '../hooks/useScrollLock';
+import { Button, Input, ConfirmDialog, Card, EmptyState } from './ui';
 
 interface CategoryManagerProps {
   categories: Category[];
@@ -34,7 +34,7 @@ export default function CategoryManager({
 
   // delete confirmation state
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  useScrollLock(Boolean(deletingId));
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // filtered categories
   const filteredCategories = categories.filter((cat) => cat.type === activeType);
@@ -100,20 +100,22 @@ export default function CategoryManager({
   };
 
   const handleDeleteCategory = async (id: string) => {
+    setIsDeleting(true);
     try {
       await onDeleteCategory(id);
       onShowToast(t.categories.deleteSuccess, 'success');
+      setDeletingId(null);
     } catch {
       onShowToast(t.records.actionError, 'error');
     } finally {
-      setDeletingId(null);
+      setIsDeleting(false);
     }
   };
 
   return (
     <div className="space-y-6">
       {/* main card */}
-      <div className="bg-card rounded-xl border border-line overflow-hidden p-4 sm:p-5 shadow-2xs">
+      <Card padding="none" className="overflow-hidden p-4 sm:p-5">
 
         {/* toggle tabs */}
         <div className="flex border-b border-line mb-6">
@@ -126,7 +128,7 @@ export default function CategoryManager({
             className={`flex-1 sm:flex-initial pb-3 text-xs sm:text-sm font-medium border-b-2 px-3 sm:px-4 transition-all cursor-pointer text-center min-h-[40px] flex items-center justify-center ${
               activeType === 'income'
                 ? 'border-brand text-brand-text font-semibold'
-                : 'border-transparent text-muted hover:text-slate-700 dark:hover:text-slate-200'
+                : 'border-transparent text-muted hover:text-ink'
             }`}
           >
             {t.dashboard.incomeLabel}
@@ -140,7 +142,7 @@ export default function CategoryManager({
             className={`flex-1 sm:flex-initial pb-3 text-xs sm:text-sm font-medium border-b-2 px-3 sm:px-4 transition-all cursor-pointer text-center min-h-[40px] flex items-center justify-center ${
               activeType === 'expense'
                 ? 'border-brand text-brand-text font-semibold'
-                : 'border-transparent text-muted hover:text-slate-700 dark:hover:text-slate-200'
+                : 'border-transparent text-muted hover:text-ink'
             }`}
           >
             {t.dashboard.expenseLabel}
@@ -149,90 +151,107 @@ export default function CategoryManager({
 
         {/* Create Form */}
         <form onSubmit={handleAddCategory} className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 mb-6 max-w-lg">
-          <input
+          <Input
             id="category-input-name"
             type="text"
             required
             placeholder={t.categories.newCategoryPlaceholder}
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
-            className="flex-1 px-3.5 py-2.5 sm:py-2 border border-line rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand text-base sm:text-sm focus:ring-1 focus:ring-brand/30 bg-input transition-colors min-h-[42px] sm:min-h-0"
+            containerClassName="flex-1"
           />
-          <button
+          <Button
             id="btn-add-category"
             type="submit"
-            disabled={isAdding}
-            className="rounded-lg bg-brand px-4 py-2.5 sm:py-2 text-sm font-medium text-white hover:bg-brand-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 flex-shrink-0 cursor-pointer min-h-[42px] sm:min-h-0 flex items-center justify-center gap-1.5"
+            size="md"
+            isLoading={isAdding}
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="flex-shrink-0"
           >
-            <Plus className="w-4 h-4" />
-            <span>{isAdding ? t.common.saving : t.common.add}</span>
-          </button>
+            {isAdding ? t.common.saving : t.common.add}
+          </Button>
         </form>
 
         {/* Categories List */}
         <div className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-subtle mb-3">
             {t.nav.categories}
           </h4>
           
           {filteredCategories.length === 0 ? (
-            <div className="text-center py-8 text-slate-400 text-sm">
-              {t.categories.noCategories}
-            </div>
+            <EmptyState
+              variant="embedded"
+              tone="neutral"
+              icon={<Folder className="w-6 h-6" />}
+              title={t.categories.noCategories}
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
               {filteredCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between p-3 sm:p-3.5 bg-muted-surface/60 border border-line rounded-lg transition-all"
+                  className="flex items-center justify-between p-3 sm:p-3.5 bg-muted-surface/60 border border-line rounded-xl transition-all"
                 >
                   {editingId === cat.id ? (
                     <div className="flex items-center gap-2 w-full">
-                      <input
+                      <Input
                         id={`input-rename-category-${cat.id}`}
+                        size="sm"
                         type="text"
                         required
                         value={editingName}
                         onChange={(e) => setEditingName(e.target.value)}
-                        className="flex-1 px-3 py-1.5 border border-line bg-card rounded-lg text-ink focus:outline-none focus:border-brand text-sm sm:text-xs focus:ring-1 focus:ring-brand/30 min-h-[38px] sm:min-h-0"
+                        containerClassName="flex-1"
+                        className="bg-card"
                       />
-                      <button
+                      <Button
                         id={`btn-save-rename-${cat.id}`}
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleSaveRename(cat.id)}
                         disabled={isSavingEdit}
-                        className="p-2 rounded-md text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 focus:outline-none cursor-pointer"
+                        aria-label={t.common.save}
+                        className="text-success-text hover:bg-emerald-50 dark:hover:bg-emerald-950/60"
                       >
                         <Check className="w-4 h-4" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         id={`btn-cancel-rename-${cat.id}`}
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setEditingId(null)}
-                        className="p-2 rounded-md text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 focus:outline-none cursor-pointer"
+                        aria-label={t.common.cancel}
                       >
                         <X className="w-4 h-4" />
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <>
-                      <span className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate pr-2">{cat.name}</span>
+                      <span className="text-sm font-medium text-ink truncate pr-2">{cat.name}</span>
                       
                       <div className="flex items-center gap-1 flex-shrink-0">
-                        <button
+                        <Button
                           id={`btn-start-rename-${cat.id}`}
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleStartEdit(cat)}
                           title={t.common.edit}
-                          className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors focus:outline-none cursor-pointer"
+                          aria-label={t.common.edit}
+                          className="hover:text-brand-text"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           id={`btn-trigger-delete-${cat.id}`}
+                          variant="ghost"
+                          size="icon"
                           onClick={() => setDeletingId(cat.id)}
                           title={t.common.delete}
-                          className="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors focus:outline-none cursor-pointer"
+                          aria-label={t.common.delete}
+                          className="hover:text-danger-text hover:bg-danger-soft"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                       </div>
                     </>
                   )}
@@ -241,43 +260,20 @@ export default function CategoryManager({
             </div>
           )}
         </div>
-      </div>
+      </Card>
 
       {/* Confirmation Dialog */}
-      {deletingId && (
-        <div id="delete-category-confirm-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs animate-fade-in" onClick={() => setDeletingId(null)} />
-          <div className="relative bg-card rounded-xl max-w-sm w-full p-6 border border-line flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950/60 text-danger-text">
-              <Trash2 className="w-5 h-5" />
-            </div>
-            
-            <div>
-              <h3 className="text-base font-semibold text-ink">{t.categories.deleteConfirm}</h3>
-              <p className="text-xs text-muted mt-1.5 leading-relaxed">
-                {language === 'mm' ? 'ဤခေါင်းစဉ်ကို ဖျက်ပစ်ပါမည်။' : 'This category will be permanently deleted.'}
-              </p>
-            </div>
-
-            <div className="flex gap-3 w-full justify-center mt-2">
-              <button
-                id="btn-delete-category-abort"
-                onClick={() => setDeletingId(null)}
-                className="flex-1 py-2 rounded-lg border border-line text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                id="btn-delete-category-confirm"
-                onClick={() => handleDeleteCategory(deletingId)}
-                className="flex-1 py-2 rounded-lg bg-danger text-sm font-medium text-white hover:bg-danger-hover transition-colors cursor-pointer"
-              >
-                {t.common.delete}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        id="delete-category-confirm-modal"
+        isOpen={Boolean(deletingId)}
+        onClose={() => setDeletingId(null)}
+        onConfirm={() => deletingId && handleDeleteCategory(deletingId)}
+        title={t.categories.deleteConfirm}
+        description={language === 'mm' ? 'ဤခေါင်းစဉ်ကို ဖျက်ပစ်ပါမည်။' : 'This category will be permanently deleted.'}
+        confirmLabel={t.common.delete}
+        cancelLabel={t.common.cancel}
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { createContext, use, useState, useMemo, useCallback, useEffect } from 'react';
+import React, { createContext, use, useState, useMemo, useCallback } from 'react';
 import type { UserProfile } from '../types';
 import {
   CurrencyCode,
@@ -44,31 +44,21 @@ export function CurrencyProvider({
     [profile?.exchangeRates]
   );
 
-  const [displayCurrency, setDisplayCurrencyState] = useState<CurrencyCode>(() => {
+  const [explicitDisplayCurrency, setExplicitDisplayCurrency] = useState<CurrencyCode | null>(() => {
     try {
       const saved = localStorage.getItem(DISPLAY_CURRENCY_STORAGE_KEY);
       if (saved) return normalizeCurrencyCode(saved);
     } catch {
       // ignore storage errors
     }
-    return normalizeCurrencyCode(profile?.currency);
+    return null;
   });
 
-  // Sync default display currency if user hasn't explicitly picked one yet
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(DISPLAY_CURRENCY_STORAGE_KEY);
-      if (!saved && profile?.currency) {
-        setDisplayCurrencyState(normalizeCurrencyCode(profile.currency));
-      }
-    } catch {
-      // ignore
-    }
-  }, [profile?.currency]);
+  const displayCurrency = explicitDisplayCurrency ?? baseCurrency;
 
   const setDisplayCurrency = useCallback((code: CurrencyCode) => {
     const normalized = normalizeCurrencyCode(code);
-    setDisplayCurrencyState(normalized);
+    setExplicitDisplayCurrency(normalized);
     try {
       localStorage.setItem(DISPLAY_CURRENCY_STORAGE_KEY, normalized);
     } catch {
@@ -76,15 +66,8 @@ export function CurrencyProvider({
     }
   }, []);
 
-  const currencySymbol = useMemo(
-    () => getCurrencySymbol(displayCurrency),
-    [displayCurrency]
-  );
-
-  const baseCurrencySymbol = useMemo(
-    () => getCurrencySymbol(baseCurrency),
-    [baseCurrency]
-  );
+  const currencySymbol = getCurrencySymbol(displayCurrency);
+  const baseCurrencySymbol = getCurrencySymbol(baseCurrency);
 
   const convertFromBase = useCallback(
     (amount: number) => convertCurrencyAmount(amount, baseCurrency, displayCurrency, exchangeRates),

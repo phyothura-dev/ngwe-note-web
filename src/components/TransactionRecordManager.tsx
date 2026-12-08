@@ -1,13 +1,11 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
 import { useCachedState } from '../hooks/useCachedState';
-import { useScrollLock } from '../hooks/useScrollLock';
 import { useFormDraft } from '../hooks/useFormDraft';
 import {
   Plus,
   Trash2,
   Edit3,
   Calendar,
-  AlertTriangle,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -19,8 +17,7 @@ import { Category, UserProfile, Wallet, getWalletLabel } from '../types';
 import { getLocalDateString, getCurrentMonthRange } from '../utils/finance';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { Modal, Input, Button } from './ui';
-import CustomSelect from './CustomSelect';
+import { Modal, ConfirmDialog, Input, Select, Button, EmptyState } from './ui';
 import Pagination from './Pagination';
 
 export type TransactionRecordType = 'income' | 'expense';
@@ -53,11 +50,13 @@ export interface TransactionRecordManagerProps<T extends BaseTransactionRecord> 
 type SortField = 'title' | 'category' | 'date' | 'amount';
 type SortOrder = 'asc' | 'desc';
 
+const EMPTY_WALLETS: Wallet[] = [];
+
 export default function TransactionRecordManager<T extends BaseTransactionRecord>({
   type,
   items,
   categories,
-  wallets = [],
+  wallets = EMPTY_WALLETS,
   onAddItem,
   onEditItem,
   onDeleteItem,
@@ -98,6 +97,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
 
   // filter state (cached per transaction type)
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   const [categoryFilter, setCategoryFilter] = useCachedState(`${type}:category`, 'all');
   const [walletFilter, setWalletFilter] = useCachedState(`${type}:wallet`, 'all');
   const [startDate, setStartDate] = useCachedState(`${type}:startDate`, currentMonth.start);
@@ -120,7 +120,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [walletId, setWalletId] = useState('');
-  const [date, setDate] = useState(getLocalDateString());
+  const [date, setDate] = useState(() => getLocalDateString());
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -132,8 +132,6 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
   const selectAllCheckboxRef = useRef<HTMLInputElement>(null);
-
-  useScrollLock(isOpenForm || Boolean(deletingId) || isBulkDeleteOpen);
 
   const { loadDraft, saveDraft, clearDraft } = useFormDraft<{
     title: string;
@@ -157,13 +155,20 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
     return categories.filter((cat) => cat.type === type);
   }, [categories, type]);
 
+  const walletLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const w of wallets) {
+      map.set(w.id, getWalletLabel(w.type, w.name));
+    }
+    return map;
+  }, [wallets]);
+
   const getWalletName = (wId?: string) => {
     if (!wId) {
       const def = wallets[0];
-      return def ? getWalletLabel(def.type, def.name) : null;
+      return def ? walletLabelMap.get(def.id) ?? null : null;
     }
-    const found = wallets.find((w) => w.id === wId);
-    return found ? getWalletLabel(found.type, found.name) : null;
+    return walletLabelMap.get(wId) ?? null;
   };
 
   const handleSort = (field: SortField) => {
@@ -190,8 +195,8 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
   const filteredItems = useMemo(() => {
     let list = [...items];
 
-    if (search.trim()) {
-      const q = search.toLowerCase();
+    if (deferredSearch.trim()) {
+      const q = deferredSearch.toLowerCase();
       list = list.filter(
         (item) =>
           item.title.toLowerCase().includes(q) ||
@@ -220,7 +225,7 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
     }
 
     return list;
-  }, [items, search, categoryFilter, walletFilter, startDate, endDate, wallets]);
+  }, [items, deferredSearch, categoryFilter, walletFilter, startDate, endDate, wallets]);
 
   const sortedItems = useMemo(() => {
     return [...filteredItems].sort((a, b) => {
@@ -465,115 +470,114 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
           <div className="border-b border-line/70 px-4 sm:px-6 pb-4 sm:pb-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
               {/* Search */}
-              <div className={`relative sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-5'}`}>
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-subtle" />
-                <input
-                  id={`${idPrefix}-search-input`}
-                  type="text"
-                  placeholder={t.common.search}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-9 pl-9 pr-3 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink placeholder:text-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all"
-                />
-              </div>
+              <Input
+                id={`${idPrefix}-search-input`}
+                size="sm"
+                type="text"
+                placeholder={t.common.search}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                leftIcon={<Search className="h-3.5 w-3.5" />}
+                containerClassName={`sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-5'}`}
+              />
 
               {/* Category Select */}
-              <div className={wallets.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}>
-                <CustomSelect
-                  id={`${idPrefix}-filter-category`}
-                  size="sm"
-                  value={categoryFilter}
-                  onChange={setCategoryFilter}
-                  options={[
-                    { value: 'all', label: t.records.allCategories },
-                    ...relevantCategories.map((c) => ({
-                      value: c.name,
-                      label: c.name,
-                    })),
-                  ]}
-                />
-              </div>
+              <Select
+                id={`${idPrefix}-filter-category`}
+                size="sm"
+                value={categoryFilter}
+                onChange={setCategoryFilter}
+                containerClassName={wallets.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}
+                options={[
+                  { value: 'all', label: t.records.allCategories },
+                  ...relevantCategories.map((c) => ({
+                    value: c.name,
+                    label: c.name,
+                  })),
+                ]}
+              />
 
               {/* Wallet Select */}
               {wallets.length > 0 && (
-                <div className="lg:col-span-3">
-                  <CustomSelect
-                    id={`${idPrefix}-filter-wallet`}
-                    size="sm"
-                    value={walletFilter}
-                    onChange={setWalletFilter}
-                    options={[
-                      { value: 'all', label: t.records.allWallets },
-                      ...wallets.map((w) => ({
-                        value: w.id,
-                        label: getWalletLabel(w.type, w.name),
-                      })),
-                    ]}
-                  />
-                </div>
+                <Select
+                  id={`${idPrefix}-filter-wallet`}
+                  size="sm"
+                  value={walletFilter}
+                  onChange={setWalletFilter}
+                  containerClassName="lg:col-span-3"
+                  options={[
+                    { value: 'all', label: t.records.allWallets },
+                    ...wallets.map((w) => ({
+                      value: w.id,
+                      label: getWalletLabel(w.type, w.name),
+                    })),
+                  ]}
+                />
               )}
 
               {/* Date Range Inputs */}
               <div className={`flex items-center gap-1.5 sm:col-span-2 ${wallets.length > 0 ? 'lg:col-span-3' : 'lg:col-span-4'}`}>
-                <div className="relative flex-1 min-w-0">
-                  <input
-                    id={`${idPrefix}-start-date`}
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    title="စတင်ရက်"
-                    className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
-                  />
-                </div>
+                <Input
+                  id={`${idPrefix}-start-date`}
+                  size="sm"
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  title="စတင်ရက်"
+                  containerClassName="flex-1 min-w-0"
+                  className="px-2.5"
+                />
                 <span className="text-subtle text-xs font-semibold select-none flex-shrink-0">–</span>
-                <div className="relative flex-1 min-w-0">
-                  <input
-                    id={`${idPrefix}-end-date`}
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    title="ပြီးဆုံးရက်"
-                    className="w-full h-9 min-w-0 px-2.5 bg-input hover:bg-muted-surface focus:bg-input border border-line rounded-lg text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all cursor-pointer"
-                  />
-                </div>
+                <Input
+                  id={`${idPrefix}-end-date`}
+                  size="sm"
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  title="ပြီးဆုံးရက်"
+                  containerClassName="flex-1 min-w-0"
+                  className="px-2.5"
+                />
               </div>
             </div>
           </div>
         )}
 
         {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-16 px-4 border-t border-line/70">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand-text mb-4">
-              <Calendar className="w-7 h-7" />
-            </div>
-            <h4 className="font-bold text-ink text-base">{config.emptyTitle}</h4>
-
-            <Button
-              id={`btn-empty-state-add-${idPrefix}`}
-              variant="outline"
-              size="sm"
-              onClick={openAddModal}
-              className="mt-4 text-brand-text"
-            >
-              {config.addBtn}
-            </Button>
-          </div>
+          <EmptyState
+            variant="embedded"
+            icon={<Calendar className="w-6 h-6" />}
+            title={config.emptyTitle}
+            className="border-t border-line/70"
+            action={
+              <Button
+                id={`btn-empty-state-add-${idPrefix}`}
+                variant="outline"
+                size="sm"
+                onClick={openAddModal}
+                className="text-brand-text"
+              >
+                {config.addBtn}
+              </Button>
+            }
+          />
         ) : filteredItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-16 px-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted-surface text-muted mb-3">
-              <Clock className="w-6 h-6" />
-            </div>
-            <h4 className="font-semibold text-ink text-sm">{t.records.noFilteredResults}</h4>
-            <Button
-              id={`btn-reset-filters-${idPrefix}`}
-              variant="outline"
-              size="sm"
-              onClick={handleClearFilters}
-              className="mt-4"
-            >
-              {t.common.clearFilters}
-            </Button>
-          </div>
+          <EmptyState
+            variant="embedded"
+            tone="neutral"
+            icon={<Clock className="w-6 h-6" />}
+            title={t.records.noFilteredResults}
+            action={
+              <Button
+                id={`btn-reset-filters-${idPrefix}`}
+                variant="outline"
+                size="sm"
+                onClick={handleClearFilters}
+              >
+                {t.common.clearFilters}
+              </Button>
+            }
+          />
         ) : (
           <>
             {/* Bulk Selection Action Bar */}
@@ -898,38 +902,32 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
               onChange={(e) => setAmount(e.target.value)}
             />
 
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
-                {t.common.category} *
-              </label>
-              <CustomSelect
-                id={`${idPrefix}-input-category`}
-                value={category}
-                onChange={setCategory}
-                placeholder={t.records.selectCategory}
-                options={relevantCategories.map((cat) => ({
-                  value: cat.name,
-                  label: cat.name,
-                }))}
-              />
-            </div>
+            <Select
+              id={`${idPrefix}-input-category`}
+              label={t.common.category}
+              required
+              value={category}
+              onChange={setCategory}
+              placeholder={t.records.selectCategory}
+              options={relevantCategories.map((cat) => ({
+                value: cat.name,
+                label: cat.name,
+              }))}
+            />
           </div>
 
           {wallets.length > 0 && (
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
-                {t.common.wallet} *
-              </label>
-              <CustomSelect
-                id={`${idPrefix}-input-wallet`}
-                value={walletId}
-                onChange={setWalletId}
-                options={wallets.map((w) => ({
-                  value: w.id,
-                  label: getWalletLabel(w.type, w.name),
-                }))}
-              />
-            </div>
+            <Select
+              id={`${idPrefix}-input-wallet`}
+              label={t.common.wallet}
+              required
+              value={walletId}
+              onChange={setWalletId}
+              options={wallets.map((w) => ({
+                value: w.id,
+                label: getWalletLabel(w.type, w.name),
+              }))}
+            />
           )}
 
           <Input
@@ -974,88 +972,29 @@ export default function TransactionRecordManager<T extends BaseTransactionRecord
       </Modal>
 
       {/* Confirmation Dialog */}
-      {deletingId && (
-        <div id={`delete-${idPrefix}-confirm-modal`} className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-ink/40 dark:bg-black/60 backdrop-blur-xs animate-fade-in" onClick={() => setDeletingId(null)} />
-          <div className="relative bg-card rounded-xl max-w-sm w-full p-6 border border-line flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-danger-soft text-danger-text">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-            
-            <div>
-              <h3 className="text-base font-semibold text-ink">{config.deleteModalTitle}</h3>
-              <p className="text-xs text-muted mt-1.5 leading-relaxed">
-                {config.deleteModalDesc}
-              </p>
-            </div>
-
-            <div className="flex gap-3 w-full justify-center mt-2">
-              <Button
-                id={`btn-delete-${idPrefix}-abort`}
-                variant="outline"
-                onClick={() => setDeletingId(null)}
-                className="flex-1"
-              >
-                {t.common.cancel}
-              </Button>
-              <Button
-                id={`btn-delete-${idPrefix}-confirm`}
-                variant="danger"
-                onClick={handleDeleteConfirm}
-                className="flex-1"
-              >
-                {t.common.delete}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        id={`delete-${idPrefix}-confirm-modal`}
+        isOpen={Boolean(deletingId)}
+        onClose={() => setDeletingId(null)}
+        onConfirm={handleDeleteConfirm}
+        title={config.deleteModalTitle}
+        description={config.deleteModalDesc}
+        confirmLabel={t.common.delete}
+        cancelLabel={t.common.cancel}
+      />
 
       {/* Bulk Delete Confirmation Dialog */}
-      {isBulkDeleteOpen && (
-        <div id={`bulk-delete-${idPrefix}-confirm-modal`} className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-ink/40 dark:bg-black/60 backdrop-blur-xs animate-fade-in"
-            onClick={() => !isBulkDeleting && setIsBulkDeleteOpen(false)}
-          />
-          <div className="relative bg-card rounded-xl max-w-sm w-full p-6 border border-line flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150 shadow-lg">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-danger-soft text-danger-text">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-
-            <div>
-              <h3 className="text-base font-semibold text-ink">
-                {t.records.bulkDeleteConfirm}
-              </h3>
-              <p className="text-xs text-muted mt-1.5 leading-relaxed">
-                {t.records.bulkDeleteDesc.replace('{count}', String(selectedIds.size))}
-              </p>
-            </div>
-
-            <div className="flex gap-3 w-full justify-center mt-2">
-              <Button
-                id={`btn-bulk-delete-${idPrefix}-abort`}
-                variant="outline"
-                disabled={isBulkDeleting}
-                onClick={() => setIsBulkDeleteOpen(false)}
-                className="flex-1"
-              >
-                {t.common.cancel}
-              </Button>
-              <Button
-                id={`btn-bulk-delete-${idPrefix}-confirm`}
-                variant="danger"
-                disabled={isBulkDeleting}
-                isLoading={isBulkDeleting}
-                onClick={handleBulkDeleteConfirm}
-                className="flex-1"
-              >
-                {isBulkDeleting ? t.records.deleting : `${t.common.delete} (${selectedIds.size})`}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        id={`bulk-delete-${idPrefix}-confirm-modal`}
+        isOpen={isBulkDeleteOpen}
+        onClose={() => !isBulkDeleting && setIsBulkDeleteOpen(false)}
+        onConfirm={handleBulkDeleteConfirm}
+        title={t.records.bulkDeleteConfirm}
+        description={t.records.bulkDeleteDesc.replace('{count}', String(selectedIds.size))}
+        confirmLabel={isBulkDeleting ? t.records.deleting : `${t.common.delete} (${selectedIds.size})`}
+        cancelLabel={t.common.cancel}
+        isLoading={isBulkDeleting}
+      />
     </div>
   );
 }

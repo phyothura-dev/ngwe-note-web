@@ -14,10 +14,12 @@ interface ExpenseManagerProps {
   onShowToast: (message: string, type: 'success' | 'error') => void;
 }
 
+const EMPTY_WALLETS: Wallet[] = [];
+
 export default function ExpenseManager({
   expenses,
   categories,
-  wallets = [],
+  wallets = EMPTY_WALLETS,
   profile,
   onAddExpense,
   onEditExpense,

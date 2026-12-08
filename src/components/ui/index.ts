@@ -1,6 +1,11 @@
 export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from './Button';
-export { Input, type InputProps } from './Input';
+export { Input, type InputProps, type InputSize } from './Input';
+export { Select, type SelectProps, type SelectOption } from './Select';
 export { Toggle, type ToggleProps } from './Toggle';
 export { Modal, type ModalProps } from './Modal';
+export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
+export { Card, StatCard, type CardProps, type CardPadding, type StatCardProps } from './Card';
+export { Badge, type BadgeProps, type BadgeVariant, type BadgeShape, type BadgeSize } from './Badge';
+export { PageHeader, type PageHeaderProps } from './PageHeader';
 export { LoadingState, EmptyState, ErrorState, NotFoundState } from './StateViews';
 export { ErrorBoundary } from './ErrorBoundary';

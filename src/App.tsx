@@ -10,6 +10,7 @@ import { CurrencyProvider } from './contexts/CurrencyContext';
 
 // layout & routing components
 import Auth from './components/Auth';
+import LandingPage from './components/LandingPage';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -41,6 +42,16 @@ export default function App() {
   // auth state
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [unauthView, setUnauthView] = useState<'landing' | 'signin' | 'signup'>(() => {
+    try {
+      if (window.matchMedia('(display-mode: standalone)').matches) {
+        return 'signin';
+      }
+    } catch {
+      // ignore matchMedia errors
+    }
+    return 'landing';
+  });
 
   // navigation state synced with URL hash (#/dashboard, #/budgets, etc.)
   const [routeState, setRouteState] = useState<{ route: RouteId; isNotFound: boolean }>(parseHashRoute);
@@ -202,10 +213,30 @@ export default function App() {
 
   // unauthenticated view
   if (!user) {
+    if (unauthView === 'landing') {
+      return (
+        <>
+          <title>Ngwe Note — Personal Finance Hub</title>
+          <LandingPage
+            onGetStarted={() => setUnauthView('signup')}
+            onSignIn={() => setUnauthView('signin')}
+            resolvedTheme={resolvedTheme}
+            onToggleTheme={toggleTheme}
+          />
+          <ToastContainer toasts={toasts} onClose={handleCloseToast} />
+        </>
+      );
+    }
+
     return (
       <>
-        <title>Sign In — NgweNote</title>
-        <Auth onShowToast={handleShowToast} />
+        <title>{unauthView === 'signup' ? 'Sign Up — Ngwe Note' : 'Sign In — Ngwe Note'}</title>
+        <Auth
+          key={unauthView}
+          initialMode={unauthView}
+          onBackToLanding={() => setUnauthView('landing')}
+          onShowToast={handleShowToast}
+        />
         <ToastContainer toasts={toasts} onClose={handleCloseToast} />
       </>
     );

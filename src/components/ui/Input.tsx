@@ -1,19 +1,28 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-export interface InputProps extends ComponentPropsWithRef<'input'> {
+export type InputSize = 'sm' | 'md';
+
+export interface InputProps extends Omit<ComponentPropsWithRef<'input'>, 'size'> {
   label?: string;
   error?: string;
   hint?: string;
+  size?: InputSize;
   leftIcon?: ReactNode;
   rightElement?: ReactNode;
   containerClassName?: string;
 }
+
+const SIZE_CLASSES: Record<InputSize, string> = {
+  sm: 'h-9 text-xs',
+  md: 'h-10 text-base sm:text-sm',
+};
 
 export function Input({
   id,
   label,
   error,
   hint,
+  size = 'md',
   leftIcon,
   rightElement,
   containerClassName = '',
@@ -23,7 +32,7 @@ export function Input({
   ref,
   ...props
 }: InputProps) {
-  const isNumeric = type === 'number';
+  const isNumeric = type === 'number' || type === 'date';
   const baseBorder = error
     ? 'border-danger-text focus:border-danger-text focus:ring-danger-text/20'
     : 'border-line focus:border-brand focus:ring-brand/20';
@@ -41,7 +50,7 @@ export function Input({
       )}
       <div className="relative">
         {leftIcon && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted">
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-subtle">
             {leftIcon}
           </div>
         )}
@@ -51,9 +60,11 @@ export function Input({
           type={type}
           required={required}
           aria-invalid={error ? 'true' : undefined}
-          className={`w-full h-10 rounded-lg border bg-input text-base sm:text-sm text-ink placeholder:text-subtle transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-            leftIcon ? 'pl-9' : 'px-3'
-          } ${rightElement ? 'pr-10' : 'pr-3'} ${isNumeric ? 'tabular-nums' : ''} ${baseBorder} ${className}`}
+          className={`w-full rounded-lg border bg-input text-ink placeholder:text-subtle transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+            SIZE_CLASSES[size]
+          } ${leftIcon ? 'pl-9' : 'px-3'} ${rightElement ? 'pr-10' : 'pr-3'} ${
+            isNumeric ? 'tabular-nums' : ''
+          } ${type === 'date' ? 'cursor-pointer' : ''} ${baseBorder} ${className}`}
           {...props}
         />
         {rightElement && (

@@ -51,7 +51,7 @@ export default function TransferModal({
   const [transferFrom, setTransferFrom] = useState("");
   const [transferTo, setTransferTo] = useState("");
   const [transferAmount, setTransferAmount] = useState("");
-  const [transferDate, setTransferDate] = useState(getLocalDateString());
+  const [transferDate, setTransferDate] = useState(() => getLocalDateString());
 
   const [, submitAction] = useActionState<null, FormData>(async () => {
     if (!onAddTransfer) return null;

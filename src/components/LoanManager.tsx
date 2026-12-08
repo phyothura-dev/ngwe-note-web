@@ -1,6 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useDeferredValue } from 'react';
 import { useCachedState } from '../hooks/useCachedState';
-import { useScrollLock } from '../hooks/useScrollLock';
 import { useFormDraft } from '../hooks/useFormDraft';
 import {
   HandCoins,
@@ -17,7 +16,6 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   Wallet as WalletIcon,
-  X,
   User,
   Check
 } from 'lucide-react';
@@ -25,7 +23,7 @@ import { Loan, LoanType, LoanStatus, LoanRepayment, Wallet, UserProfile, getWall
 import { getLocalDateString } from '../utils/finance';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
-import CustomSelect from './CustomSelect';
+import { Button, Input, Select, Modal, ConfirmDialog, Card, EmptyState } from './ui';
 
 interface LoanManagerProps {
   loans: Loan[];
@@ -42,9 +40,12 @@ interface LoanManagerProps {
 
 type TabFilter = 'all' | 'lent' | 'borrowed' | 'completed';
 
+const EMPTY_LOANS: Loan[] = [];
+const EMPTY_WALLETS: Wallet[] = [];
+
 export default function LoanManager({
-  loans = [],
-  wallets = [],
+  loans = EMPTY_LOANS,
+  wallets = EMPTY_WALLETS,
   profile,
   onAddLoan,
   onEditLoan,
@@ -59,6 +60,7 @@ export default function LoanManager({
   // filter states (cached)
   const [activeTab, setActiveTab] = useCachedState<TabFilter>('loans:tab', 'all');
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   const [walletFilter, setWalletFilter] = useCachedState('loans:wallet', 'all');
 
   // loan modal state
@@ -71,7 +73,7 @@ export default function LoanManager({
   const [loanType, setLoanType] = useState<LoanType>('lent');
   const [amount, setAmount] = useState('');
   const [walletId, setWalletId] = useState(wallets[0]?.id || '');
-  const [startDate, setStartDate] = useState(getLocalDateString());
+  const [startDate, setStartDate] = useState(() => getLocalDateString());
   const [dueDate, setDueDate] = useState('');
   const [note, setNote] = useState('');
 
@@ -80,7 +82,7 @@ export default function LoanManager({
   const [selectedLoanForRepayment, setSelectedLoanForRepayment] = useState<Loan | null>(null);
   const [repaymentAmount, setRepaymentAmount] = useState('');
   const [repaymentWalletId, setRepaymentWalletId] = useState('');
-  const [repaymentDate, setRepaymentDate] = useState(getLocalDateString());
+  const [repaymentDate, setRepaymentDate] = useState(() => getLocalDateString());
   const [repaymentNote, setRepaymentNote] = useState('');
 
   // history modal state
@@ -89,9 +91,6 @@ export default function LoanManager({
 
   // delete loan confirmation
   const [deletingLoanId, setDeletingLoanId] = useState<string | null>(null);
-  useScrollLock(
-    isOpenLoanModal || isOpenRepaymentModal || isOpenHistoryModal || Boolean(deletingLoanId)
-  );
 
   const { loadDraft, saveDraft, clearDraft } = useFormDraft<{
     personName: string;
@@ -173,8 +172,8 @@ export default function LoanManager({
       if (activeTab === 'completed' && loan.status !== 'completed') return false;
 
       // search filter
-      if (search.trim()) {
-        const query = search.toLowerCase();
+      if (deferredSearch.trim()) {
+        const query = deferredSearch.toLowerCase();
         const matchesName = loan.personName.toLowerCase().includes(query);
         const matchesNote = loan.note ? loan.note.toLowerCase().includes(query) : false;
         if (!matchesName && !matchesNote) return false;
@@ -187,7 +186,7 @@ export default function LoanManager({
 
       return true;
     });
-  }, [loans, activeTab, search, walletFilter]);
+  }, [loans, activeTab, deferredSearch, walletFilter]);
 
   // open add loan modal
   const handleOpenAddModal = () => {
@@ -371,22 +370,22 @@ export default function LoanManager({
       {/* 3 Overview Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Lent (Receivable) */}
-        <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs relative overflow-hidden">
+        <Card padding="none" className="p-4 sm:p-5 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">{t.dashboard.toReceive}</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-success-text border border-emerald-100 dark:border-emerald-900/60">
               <ArrowDownLeft className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-2.5">
-            <div className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-success-text tracking-tight tabular-nums">
               {currencySymbol}{convertFromBase(totalLentRemaining).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Total Borrowed (Payable) */}
-        <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs relative overflow-hidden">
+        <Card padding="none" className="p-4 sm:p-5 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">{t.dashboard.toPay}</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/60">
@@ -394,14 +393,14 @@ export default function LoanManager({
             </div>
           </div>
           <div className="mt-2.5">
-            <div className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 tracking-tight tabular-nums">
               {currencySymbol}{convertFromBase(totalBorrowedRemaining).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Active vs Completed count */}
-        <div className="bg-card rounded-xl border border-line p-4 sm:p-5 shadow-2xs relative overflow-hidden">
+        <Card padding="none" className="p-4 sm:p-5 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">{t.loans.activeLoansCount}</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand-text border border-brand-border">
@@ -409,32 +408,32 @@ export default function LoanManager({
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
-            <div className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-ink tracking-tight tabular-nums">
               {activeCount} <span className="text-sm font-medium text-muted">{t.common.recordsCount}</span>
             </div>
             {completedCount > 0 && (
-              <span className="text-[11px] font-medium text-slate-400">
+              <span className="text-[11px] font-medium text-subtle tabular-nums">
                 ({t.loans.statusCompleted} {completedCount})
               </span>
             )}
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-card rounded-xl border border-line overflow-hidden shadow-2xs">
+      <Card padding="none" className="overflow-hidden">
         {/* Header row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-5 pb-3">
-          <h3 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{t.nav.loans}</h3>
-          <button
+          <h3 className="font-semibold text-ink text-sm">{t.nav.loans}</h3>
+          <Button
             id="btn-open-add-loan"
-            type="button"
+            size="sm"
             onClick={handleOpenAddModal}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-semibold text-white hover:bg-brand-hover transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 cursor-pointer w-full sm:w-auto min-h-[40px] sm:min-h-0"
+            leftIcon={<Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
+            className="w-full sm:w-auto min-h-[40px] sm:min-h-0"
           >
-            <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-            <span>{t.common.add}</span>
-          </button>
+            {t.common.add}
+          </Button>
         </div>
 
         {/* Filter Controls Row */}
@@ -457,7 +456,7 @@ export default function LoanManager({
                   className={`flex-1 min-w-[64px] h-7 px-2 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap text-center flex items-center justify-center ${
                     activeTab === tab.id
                       ? 'bg-card text-brand-text shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {tab.label}
@@ -466,67 +465,65 @@ export default function LoanManager({
             </div>
 
             {/* Search Input */}
-            <div className={`relative ${wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-7'}`}>
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-              <input
-                id="loan-search-input"
-                type="text"
-                placeholder={t.common.search}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-9 pl-9 pr-3 bg-input hover:bg-slate-50 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 border border-line hover:border-slate-300 dark:hover:border-slate-600 rounded-lg text-ink placeholder-slate-400 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-xs font-medium transition-all"
-              />
-            </div>
+            <Input
+              id="loan-search-input"
+              size="sm"
+              type="text"
+              placeholder={t.common.search}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              leftIcon={<Search className="h-3.5 w-3.5" />}
+              containerClassName={wallets.length > 0 ? 'lg:col-span-4' : 'lg:col-span-7'}
+            />
 
             {/* Wallet Filter */}
             {wallets.length > 0 && (
-              <div className="lg:col-span-3">
-                <CustomSelect
-                  id="loan-filter-wallet"
-                  size="sm"
-                  value={walletFilter}
-                  onChange={setWalletFilter}
-                  options={[
-                    { value: 'all', label: t.records.allWallets },
-                    ...wallets.map((w) => ({
-                      value: w.id,
-                      label: getWalletLabel(w.type, w.name),
-                    })),
-                  ]}
-                />
-              </div>
+              <Select
+                id="loan-filter-wallet"
+                size="sm"
+                value={walletFilter}
+                onChange={setWalletFilter}
+                containerClassName="lg:col-span-3"
+                options={[
+                  { value: 'all', label: t.records.allWallets },
+                  ...wallets.map((w) => ({
+                    value: w.id,
+                    label: getWalletLabel(w.type, w.name),
+                  })),
+                ]}
+              />
             )}
           </div>
         </div>
 
         {/* Content Section */}
         {loans.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-16 px-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand-text mb-4">
-              <HandCoins className="w-7 h-7" />
-            </div>
-            <h4 className="font-bold text-slate-800 dark:text-slate-100 text-base">{t.loans.noLoans}</h4>
-
-          </div>
+          <EmptyState
+            variant="embedded"
+            icon={<HandCoins className="w-6 h-6" />}
+            title={t.loans.noLoans}
+          />
         ) : filteredLoans.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-16 px-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted-surface text-slate-400 mb-3">
-              <Clock className="w-6 h-6" />
-            </div>
-            <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{t.records.noFilteredResults}</h4>
-            <button
-              id="btn-reset-loan-filters"
-              type="button"
-              onClick={() => {
-                setActiveTab('all');
-                setSearch('');
-                setWalletFilter('all');
-              }}
-              className="mt-4 rounded-lg border border-line px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-input hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-            >
-              {t.common.clearFilters}
-            </button>
-          </div>
+          <EmptyState
+            variant="embedded"
+            tone="neutral"
+            icon={<Clock className="w-6 h-6" />}
+            title={t.records.noFilteredResults}
+            action={
+              <Button
+                id="btn-reset-loan-filters"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setActiveTab('all');
+                  setSearch('');
+                  setWalletFilter('all');
+                }}
+              >
+                {t.common.clearFilters}
+              </Button>
+            }
+          />
         ) : (
           <>
             {/* Desktop Table View */}
@@ -818,205 +815,167 @@ export default function LoanManager({
             </div>
           </>
         )}
-      </div>
+      </Card>
 
       {/* Add / Edit Loan Modal */}
-      {isOpenLoanModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl border border-line/70 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-line/70">
-              <h3 className="font-bold text-ink text-base">
-                {editingLoan ? t.loans.editLoan : t.loans.addLoan}
-              </h3>
+      <Modal
+        id="modal-loan-form"
+        titleId="modal-loan-title"
+        title={editingLoan ? t.loans.editLoan : t.loans.addLoan}
+        isOpen={isOpenLoanModal}
+        onClose={() => setIsOpenLoanModal(false)}
+        closeLabel={t.common.cancel}
+      >
+        <form onSubmit={handleSubmitLoan} className="p-5 sm:p-6 space-y-4">
+          {/* Type Switcher */}
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
+              {t.transactions.typeLabel}
+            </label>
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setIsOpenLoanModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer p-1 rounded-lg"
+                onClick={() => setLoanType('lent')}
+                className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  loanType === 'lent'
+                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-success-text shadow-2xs'
+                    : 'border-line text-muted hover:text-ink hover:bg-muted-surface'
+                }`}
               >
-                <X className="w-5 h-5" />
+                <ArrowDownLeft className="w-3.5 h-3.5" />
+                <span>{t.dashboard.toReceive}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLoanType('borrowed')}
+                className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  loanType === 'borrowed'
+                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 shadow-2xs'
+                    : 'border-line text-muted hover:text-ink hover:bg-muted-surface'
+                }`}
+              >
+                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span>{t.dashboard.toPay}</span>
               </button>
             </div>
-
-            <form onSubmit={handleSubmitLoan} className="mt-4 space-y-4">
-              {/* Type Switcher */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">{t.transactions.typeLabel}</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setLoanType('lent')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      loanType === 'lent'
-                        ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 shadow-2xs'
-                        : 'border-line text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <ArrowDownLeft className="w-3.5 h-3.5" />
-                    <span>{t.dashboard.toReceive}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLoanType('borrowed')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      loanType === 'borrowed'
-                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 shadow-2xs'
-                        : 'border-line text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                    <span>{t.dashboard.toPay}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Person Name */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {t.loans.personName} <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder={t.loans.personPlaceholder}
-                  value={personName}
-                  onChange={(e) => setPersonName(e.target.value)}
-                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
-                  required
-                />
-              </div>
-
-              {/* Amount */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {t.common.amount} ({baseCurrencySymbol.trim()}) <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
-                  required
-                />
-              </div>
-
-              {/* Wallet Select */}
-              {wallets.length > 0 && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.common.wallet} <span className="text-rose-500">*</span>
-                  </label>
-                  <CustomSelect
-                    value={walletId}
-                    onChange={setWalletId}
-                    options={wallets.map((w) => ({
-                      value: w.id,
-                      label: getWalletLabel(w.type, w.name),
-                    }))}
-                  />
-                </div>
-              )}
-
-              {/* Dates */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.loans.startDate} <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand cursor-pointer"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.loans.dueDate}
-                  </label>
-                  <input
-                    type="date"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              {/* Note */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t.common.note}</label>
-                <input
-                  type="text"
-                  placeholder={t.common.note}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand"
-                />
-              </div>
-
-              {/* Modal Actions */}
-              <div className="flex gap-2.5 pt-3 border-t border-line/70">
-                <button
-                  type="button"
-                  onClick={() => setIsOpenLoanModal(false)}
-                  disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl border border-line text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  {t.common.cancel}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{isSubmitting ? t.common.saving : t.common.save}</span>
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
-      )}
+
+          <Input
+            id="loan-person-name"
+            label={t.loans.personName}
+            type="text"
+            placeholder={t.loans.personPlaceholder}
+            value={personName}
+            onChange={(e) => setPersonName(e.target.value)}
+            required
+          />
+
+          <Input
+            id="loan-amount"
+            label={`${t.common.amount} (${baseCurrencySymbol.trim()})`}
+            type="number"
+            step="any"
+            placeholder="0.00"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            required
+          />
+
+          {wallets.length > 0 && (
+            <Select
+              id="loan-wallet"
+              label={t.common.wallet}
+              required
+              value={walletId}
+              onChange={setWalletId}
+              options={wallets.map((w) => ({
+                value: w.id,
+                label: getWalletLabel(w.type, w.name),
+              }))}
+            />
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              id="loan-start-date"
+              label={t.loans.startDate}
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              required
+            />
+            <Input
+              id="loan-due-date"
+              label={t.loans.dueDate}
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
+          </div>
+
+          <Input
+            id="loan-note"
+            label={t.common.note}
+            type="text"
+            placeholder={t.common.note}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+
+          <div className="flex gap-2.5 pt-3 border-t border-line/70">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsOpenLoanModal(false)}
+              disabled={isSubmitting}
+              className="flex-1"
+            >
+              {t.common.cancel}
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              isLoading={isSubmitting}
+              leftIcon={<Check className="w-3.5 h-3.5" />}
+              className="flex-1"
+            >
+              {isSubmitting ? t.common.saving : t.common.save}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Repayment Modal */}
-      {isOpenRepaymentModal && selectedLoanForRepayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl border border-line/70 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-line/70">
-              <h3 className="font-bold text-ink text-base">
-                {t.loans.addRepayment}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsOpenRepaymentModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Quick Loan Card Banner */}
-            <div className="mt-4 bg-muted-surface/60 border border-line rounded-xl p-3 space-y-1">
+      <Modal
+        id="modal-loan-repayment"
+        titleId="modal-loan-repayment-title"
+        title={t.loans.addRepayment}
+        isOpen={Boolean(isOpenRepaymentModal && selectedLoanForRepayment)}
+        onClose={() => setIsOpenRepaymentModal(false)}
+        closeLabel={t.common.cancel}
+      >
+        {selectedLoanForRepayment && (
+          <div className="p-5 sm:p-6 space-y-4">
+            <div className="bg-muted-surface/60 border border-line rounded-xl p-3 space-y-1">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold text-slate-800 dark:text-slate-100">{selectedLoanForRepayment.personName}</span>
-                <span className="text-muted">{t.loans.principalAmount}: {baseCurrencySymbol}{selectedLoanForRepayment.amount.toLocaleString()}</span>
+                <span className="font-semibold text-ink">{selectedLoanForRepayment.personName}</span>
+                <span className="text-muted tabular-nums">
+                  {t.loans.principalAmount}: {baseCurrencySymbol}{selectedLoanForRepayment.amount.toLocaleString()}
+                </span>
               </div>
-              <div className="flex justify-between items-center text-xs pt-1 border-t border-slate-200/60 dark:border-slate-700">
-                <span className="text-slate-600 dark:text-slate-300">{t.loans.remainingAmount}:</span>
-                <span className="font-bold text-brand-text text-sm">
+              <div className="flex justify-between items-center text-xs pt-1 border-t border-line/70">
+                <span className="text-muted">{t.loans.remainingAmount}:</span>
+                <span className="font-bold text-brand-text text-sm tabular-nums">
                   {baseCurrencySymbol}{selectedLoanForRepayment.remainingAmount.toLocaleString()}
                 </span>
               </div>
             </div>
 
-            <form onSubmit={handleSubmitRepayment} className="mt-4 space-y-4">
-              {/* Repayment Amount */}
+            <form onSubmit={handleSubmitRepayment} className="space-y-4">
               <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {t.loans.repaymentAmount} ({baseCurrencySymbol.trim()}) <span className="text-rose-500">*</span>
+                <div className="flex justify-between items-center mb-1.5">
+                  <label htmlFor="loan-repayment-amount" className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                    {t.loans.repaymentAmount} ({baseCurrencySymbol.trim()}) *
                   </label>
                   <button
                     type="button"
@@ -1026,109 +985,102 @@ export default function LoanManager({
                     {language === 'mm' ? 'အပြည့်ဆပ်မည်' : 'Pay Full'}
                   </button>
                 </div>
-                <input
+                <Input
+                  id="loan-repayment-amount"
                   type="number"
                   step="any"
                   placeholder="0.00"
                   value={repaymentAmount}
                   onChange={(e) => setRepaymentAmount(e.target.value)}
                   max={selectedLoanForRepayment.remainingAmount}
-                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
                   required
                 />
               </div>
 
-              {/* Wallet Select */}
               {wallets.length > 0 && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.loans.repaymentWallet} <span className="text-rose-500">*</span>
-                  </label>
-                  <CustomSelect
-                    value={repaymentWalletId}
-                    onChange={setRepaymentWalletId}
-                    options={wallets.map((w) => ({
-                      value: w.id,
-                      label: getWalletLabel(w.type, w.name),
-                    }))}
-                  />
-                </div>
+                <Select
+                  id="loan-repayment-wallet"
+                  label={t.loans.repaymentWallet}
+                  required
+                  value={repaymentWalletId}
+                  onChange={setRepaymentWalletId}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: getWalletLabel(w.type, w.name),
+                  }))}
+                />
               )}
 
-              {/* Date */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {t.loans.repaymentDate} <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={repaymentDate}
-                  onChange={(e) => setRepaymentDate(e.target.value)}
-                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand cursor-pointer"
-                  required
-                />
-              </div>
+              <Input
+                id="loan-repayment-date"
+                label={t.loans.repaymentDate}
+                type="date"
+                value={repaymentDate}
+                onChange={(e) => setRepaymentDate(e.target.value)}
+                required
+              />
 
-              {/* Note */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t.common.note}</label>
-                <input
-                  type="text"
-                  placeholder={t.common.note}
-                  value={repaymentNote}
-                  onChange={(e) => setRepaymentNote(e.target.value)}
-                  className="w-full h-10 px-3 border border-line rounded-lg text-ink bg-input text-xs sm:text-sm focus:outline-none focus:border-brand"
-                />
-              </div>
+              <Input
+                id="loan-repayment-note"
+                label={t.common.note}
+                type="text"
+                placeholder={t.common.note}
+                value={repaymentNote}
+                onChange={(e) => setRepaymentNote(e.target.value)}
+              />
 
-              {/* Actions */}
               <div className="flex gap-2.5 pt-3 border-t border-line/70">
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setIsOpenRepaymentModal(false)}
                   disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl border border-line text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="flex-1"
                 >
                   {t.common.cancel}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 py-2 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
+                  size="sm"
+                  isLoading={isSubmitting}
+                  leftIcon={<Check className="w-3.5 h-3.5" />}
+                  className="flex-1"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{isSubmitting ? t.common.saving : selectedLoanForRepayment.type === 'lent' ? (language === 'mm' ? 'လက်ခံမည်' : 'Receive') : (language === 'mm' ? 'ဆပ်မည်' : 'Repay')}</span>
-                </button>
+                  {isSubmitting
+                    ? t.common.saving
+                    : selectedLoanForRepayment.type === 'lent'
+                    ? language === 'mm'
+                      ? 'လက်ခံမည်'
+                      : 'Receive'
+                    : language === 'mm'
+                    ? 'ဆပ်မည်'
+                    : 'Repay'}
+                </Button>
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Repayment History Modal */}
-      {isOpenHistoryModal && selectedLoanForHistory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl border border-line/70 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-line/70">
-              <div>
-                <h3 className="font-bold text-ink text-base">{t.loans.repaymentHistory}</h3>
-                <p className="text-xs text-muted mt-0.5">
-                  {selectedLoanForHistory.personName} ({selectedLoanForHistory.type === 'lent' ? t.dashboard.toReceive : t.dashboard.toPay})
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsOpenHistoryModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Modal
+        id="modal-loan-history"
+        titleId="modal-loan-history-title"
+        title={t.loans.repaymentHistory}
+        isOpen={Boolean(isOpenHistoryModal && selectedLoanForHistory)}
+        onClose={() => setIsOpenHistoryModal(false)}
+        closeLabel={t.common.close}
+        maxWidthClass="max-w-lg"
+      >
+        {selectedLoanForHistory && (
+          <div className="p-5 sm:p-6">
+            <p className="text-xs text-muted mb-3">
+              {selectedLoanForHistory.personName} ({selectedLoanForHistory.type === 'lent' ? t.dashboard.toReceive : t.dashboard.toPay})
+            </p>
 
-            {/* Repayments List */}
-            <div className="mt-4 max-h-72 overflow-y-auto space-y-2.5 pr-1">
+            <div className="max-h-72 overflow-y-auto space-y-2.5 pr-1">
               {!selectedLoanForHistory.repayments || selectedLoanForHistory.repayments.length === 0 ? (
-                <div className="text-center py-8 text-slate-400 text-xs">
+                <div className="text-center py-8 text-subtle text-xs">
                   {t.common.noData}
                 </div>
               ) : (
@@ -1138,10 +1090,10 @@ export default function LoanManager({
                     className="flex items-center justify-between p-3 rounded-xl bg-muted-surface/60 border border-line/70 text-xs"
                   >
                     <div>
-                      <div className="font-bold text-ink">
+                      <div className="font-bold text-ink tabular-nums">
                         {currencySymbol}{convertFromBase(rep.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                      <div className="flex items-center gap-2 text-[11px] text-subtle mt-0.5 tabular-nums">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" /> {rep.date}
                         </span>
@@ -1153,62 +1105,41 @@ export default function LoanManager({
                       )}
                     </div>
 
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDeleteRepaymentItem(rep.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 rounded-lg transition-colors cursor-pointer"
                       title={t.common.delete}
+                      aria-label={t.common.delete}
+                      className="h-8 w-8 hover:text-danger-text hover:bg-danger-soft"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 ))
               )}
             </div>
 
             <div className="mt-5 pt-3 border-t border-line/70 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setIsOpenHistoryModal(false)}
-                className="py-2 px-4 rounded-xl bg-muted-surface hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setIsOpenHistoryModal(false)}>
                 {t.common.close}
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Delete Confirmation Modal */}
-      {deletingLoanId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-xl border border-line/70 text-center animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 mx-auto mb-3">
-              <Trash2 className="w-6 h-6" />
-            </div>
-            <h4 className="font-bold text-ink text-base">{t.common.delete}?</h4>
-            <p className="text-xs text-muted mt-1.5">
-              {t.loans.deleteConfirm}
-            </p>
-            <div className="flex gap-2.5 mt-5">
-              <button
-                type="button"
-                onClick={() => setDeletingLoanId(null)}
-                className="flex-1 py-2 px-4 rounded-xl border border-line text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDeleteLoan}
-                className="flex-1 py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                {t.common.delete}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        id="modal-delete-loan"
+        isOpen={Boolean(deletingLoanId)}
+        onClose={() => setDeletingLoanId(null)}
+        onConfirm={handleConfirmDeleteLoan}
+        title={`${t.common.delete}?`}
+        description={t.loans.deleteConfirm}
+        confirmLabel={t.common.delete}
+        cancelLabel={t.common.cancel}
+      />
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { useScrollLock } from '../hooks/useScrollLock';
 import {
   Smartphone,
   Building2,
@@ -11,18 +10,15 @@ import {
   Trash2,
   ArrowRightLeft,
   ArrowRight,
-  AlertTriangle,
   ArrowUpRight,
   ArrowDownRight,
-  Clock,
-  X
 } from 'lucide-react';
 import { Wallet, WalletType, Income, Expense, Transfer, Loan, getWalletLabel, WALLET_TYPE_LABELS } from '../types';
 import { calculateWalletBalances } from '../utils/finance';
 import TransferModal from './TransferModal';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
-import CustomSelect from './CustomSelect';
+import { Button, Input, Select, Modal, ConfirmDialog, Card, Badge } from './ui';
 
 interface WalletManagerProps {
   wallets: Wallet[];
@@ -118,7 +114,6 @@ export default function WalletManager({
   const [isOpenTransferModal, setIsOpenTransferModal] = useState(false);
   const [selectedTransferFromId, setSelectedTransferFromId] = useState<string | undefined>(undefined);
   const [deletingTransferId, setDeletingTransferId] = useState<string | null>(null);
-  useScrollLock(isOpenModal || Boolean(deletingId) || Boolean(deletingTransferId));
 
   const getWalletNameById = (id: string) => {
     const found = wallets.find((w) => w.id === id);
@@ -302,9 +297,10 @@ export default function WalletManager({
           const IconComp = getWalletIcon(w.type);
 
           return (
-            <div
+            <Card
               key={w.id}
-              className="bg-card rounded-xl border border-line hover:border-slate-300 dark:hover:border-slate-700 transition-all p-4 sm:p-5 flex flex-col justify-between shadow-2xs group"
+              padding="none"
+              className="hover:border-brand-border transition-all p-4 sm:p-5 flex flex-col justify-between group"
             >
               <div>
                 {/* Header row: Icon, Type Name & Actions */}
@@ -315,7 +311,7 @@ export default function WalletManager({
                     </div>
                     <div className="min-w-0">
                       <h4 className="font-bold text-ink text-base truncate">{w.displayName}</h4>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-subtle mt-0.5 tabular-nums">
                         {t.wallets.initialBalance}: {currencySymbol}{convertFromBase(w.initialBalance).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                       </p>
                     </div>
@@ -324,42 +320,51 @@ export default function WalletManager({
                   {/* Actions */}
                   <div className="flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity">
                     {wallets.length >= 2 && onAddTransfer && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => openTransferModal(w.id)}
                         title="ဤအကောင့်မှ ငွေလွှဲမည်"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-brand-text hover:bg-brand-soft transition-colors cursor-pointer"
+                        aria-label={t.wallets.transferBtn}
+                        className="h-8 w-8 hover:text-brand-text hover:bg-brand-soft"
                       >
                         <ArrowRightLeft className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
-                    <button
+                    <Button
                       id={`btn-edit-wallet-${w.id}`}
+                      variant="ghost"
+                      size="icon"
                       onClick={() => openEditModal(w)}
                       title="ပြင်ဆင်မည်"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      aria-label={t.common.edit}
+                      className="h-8 w-8 hover:text-ink"
                     >
                       <Edit3 className="w-4 h-4" />
-                    </button>
+                    </Button>
                     {wallets.length > 1 && (
-                      <button
+                      <Button
                         id={`btn-delete-wallet-${w.id}`}
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setDeletingId(w.id)}
                         title="ဖျက်မည်"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
+                        aria-label={t.common.delete}
+                        className="h-8 w-8 hover:text-danger-text hover:bg-danger-soft"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
 
                 {/* Balance display */}
                 <div className="mt-4 pt-3 border-t border-line/70">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-subtle">
                     {t.wallets.currentBalance}
                   </span>
                   <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-2xl font-black text-ink tracking-tight">
+                    <span className="text-2xl font-black text-ink tracking-tight tabular-nums">
                       {currencySymbol}{convertFromBase(w.currentBalance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -367,178 +372,147 @@ export default function WalletManager({
               </div>
 
               {/* Footer mini stats */}
-              <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-line/70 text-xs">
-                <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+              <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-line/70 text-xs tabular-nums">
+                <div className="flex items-center gap-1 text-success-text">
                   <ArrowUpRight className="w-3.5 h-3.5 flex-shrink-0" />
                   <span className="truncate">+{currencySymbol}{convertFromBase(w.totalIncome).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                 </div>
-                <div className="flex items-center gap-1 text-rose-600 dark:text-rose-400 justify-end">
+                <div className="flex items-center gap-1 text-danger-text justify-end">
                   <ArrowDownRight className="w-3.5 h-3.5 flex-shrink-0" />
                   <span className="truncate">-{currencySymbol}{convertFromBase(w.totalExpense).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                 </div>
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>
 
       {/* Recent Transfers Section */}
       {transfers.length > 0 && (
-        <div className="bg-card rounded-xl border border-line overflow-hidden shadow-2xs">
+        <Card padding="none" className="overflow-hidden">
           <div className="px-5 py-4 border-b border-line/70 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ArrowRightLeft className="w-4 h-4 text-brand-text" />
               <h3 className="font-bold text-ink text-sm">{t.wallets.transferHistory}</h3>
             </div>
-            <span className="text-xs text-slate-400">{transfers.length} {t.common.recordsCount}</span>
+            <span className="text-xs text-subtle tabular-nums">{transfers.length} {t.common.recordsCount}</span>
           </div>
 
           <div className="divide-y divide-line/70">
-            {sortedTransfers.map((t) => {
-              const fromName = getWalletNameById(t.fromWalletId);
-              const toName = getWalletNameById(t.toWalletId);
+            {sortedTransfers.map((tr) => {
+              const fromName = getWalletNameById(tr.fromWalletId);
+              const toName = getWalletNameById(tr.toWalletId);
 
               return (
-                <div key={t.id} className="p-4 flex items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+                <div key={tr.id} className="p-4 flex items-center justify-between gap-3 hover:bg-muted-surface/50 transition-colors">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-muted-surface text-slate-800 dark:text-slate-200">
+                      <Badge variant="neutral" shape="tag" size="md" className="text-ink">
                         {fromName}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-brand-soft text-brand-text">
+                      </Badge>
+                      <ArrowRight className="w-3.5 h-3.5 text-subtle" />
+                      <Badge variant="brand" shape="tag" size="md">
                         {toName}
-                      </span>
-                      <span className="text-xs text-slate-400 ml-1"><span className="hidden sm:inline">• </span>{t.date}</span>
+                      </Badge>
+                      <span className="text-xs text-subtle ml-1 tabular-nums"><span className="hidden sm:inline">• </span>{tr.date}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4 flex-shrink-0">
-                    <span className="font-bold text-ink text-sm">
-                      {currencySymbol}{convertFromBase(t.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    <span className="font-bold text-ink text-sm tabular-nums">
+                      {currencySymbol}{convertFromBase(tr.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                     {onDeleteTransfer && (
-                      <button
-                        onClick={() => setDeletingTransferId(t.id)}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setDeletingTransferId(tr.id)}
                         title="ငွေလွှဲမှတ်တမ်း ဖျက်မည်"
-                        className="p-1 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
+                        aria-label={t.common.delete}
+                        className="h-8 w-8 hover:text-danger-text hover:bg-danger-soft"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Add/Edit Wallet Modal */}
-      {isOpenModal && (
-        <div
-          id="modal-wallet-form"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto"
-        >
-          <div className="relative w-full max-w-md bg-card border border-transparent dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-line/70">
-              <h3 className="text-base font-bold text-ink">
-                {editingId ? t.wallets.editWallet : t.wallets.addWallet}
-              </h3>
-              <button
-                id="btn-close-wallet-modal"
-                onClick={() => setIsOpenModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      <Modal
+        id="modal-wallet-form"
+        titleId="modal-wallet-title"
+        title={editingId ? t.wallets.editWallet : t.wallets.addWallet}
+        isOpen={isOpenModal}
+        onClose={() => setIsOpenModal(false)}
+        closeLabel={t.common.cancel}
+      >
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+          {editingId ? (
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
+                {t.wallets.walletType} *
+              </label>
+              <div className="flex items-center justify-between px-3.5 py-2.5 bg-muted-surface border border-line rounded-lg text-sm text-ink font-semibold cursor-not-allowed">
+                <span>{getWalletTypeLabel(type)}</span>
+                <span className="text-[11px] text-subtle font-normal">
+                  (ပြင်ဆင်၍မရပါ)
+                </span>
+              </div>
             </div>
+          ) : (
+            <Select
+              id="select-wallet-type"
+              label={t.wallets.walletType}
+              required
+              value={type}
+              onChange={(val) => setType(val as WalletType)}
+              options={unusedTypes.map((wt) => ({
+                value: wt.id,
+                label: wt.label,
+              }))}
+            />
+          )}
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
-              {/* Wallet Type */}
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
-                  {t.wallets.walletType} *
-                </label>
-                {editingId ? (
-                  <div className="flex items-center justify-between px-3.5 py-2.5 bg-muted-surface border border-line rounded-lg text-sm text-slate-700 dark:text-slate-200 font-semibold cursor-not-allowed">
-                    <span>{getWalletTypeLabel(type)}</span>
-                    <span className="text-[11px] text-slate-400 font-normal">
-                      (ပြင်ဆင်၍မရပါ)
-                    </span>
-                  </div>
-                ) : (
-                  <CustomSelect
-                    id="select-wallet-type"
-                    value={type}
-                    onChange={(val) => setType(val as WalletType)}
-                    options={unusedTypes.map((t) => ({
-                      value: t.id,
-                      label: t.label,
-                    }))}
-                  />
-                )}
-              </div>
+          {type === 'custom' && (
+            <Input
+              id="input-wallet-custom-name"
+              label="စိတ်ကြိုက်အမည်"
+              type="text"
+              required
+              value={walletName}
+              onChange={(e) => setWalletName(e.target.value)}
+              placeholder="အမည်..."
+              maxLength={50}
+            />
+          )}
 
-              {/* Custom Wallet Name (only shown if type is 'custom') */}
-              {type === 'custom' && (
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
-                    စိတ်ကြိုက်အမည် *
-                  </label>
-                  <input
-                    id="input-wallet-custom-name"
-                    type="text"
-                    required
-                    value={walletName}
-                    onChange={(e) => setWalletName(e.target.value)}
-                    placeholder="အမည်..."
-                    maxLength={50}
-                    className="w-full h-10 px-3 border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 bg-input"
-                  />
-                </div>
-              )}
+          <Input
+            id="input-wallet-initial-balance"
+            label={`${t.wallets.initialBalance} (${baseCurrencySymbol.trim()})`}
+            type="number"
+            step="any"
+            min="0"
+            required
+            value={initialBalance}
+            onChange={(e) => setInitialBalance(e.target.value)}
+            placeholder="0"
+          />
 
-              {/* Initial Balance */}
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">
-                  {t.wallets.initialBalance} ({baseCurrencySymbol.trim()}) *
-                </label>
-                <input
-                  id="input-wallet-initial-balance"
-                  type="number"
-                  step="any"
-                  min="0"
-                  required
-                  value={initialBalance}
-                  onChange={(e) => setInitialBalance(e.target.value)}
-                  placeholder="0"
-                  className="w-full h-10 px-3 border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 bg-input"
-                />
-              </div>
-
-              {/* Buttons */}
-              <div className="flex gap-3 justify-end pt-3 border-t border-line/70">
-                <button
-                  type="button"
-                  onClick={() => setIsOpenModal(false)}
-                  className="px-4 py-2 rounded-lg border border-line text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  {t.common.cancel}
-                </button>
-                <button
-                  id="btn-submit-wallet"
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-5 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  {isSubmitting ? t.common.saving : t.common.save}
-                </button>
-              </div>
-            </form>
+          <div className="flex gap-3 justify-end pt-3 border-t border-line/70">
+            <Button variant="outline" size="sm" onClick={() => setIsOpenModal(false)}>
+              {t.common.cancel}
+            </Button>
+            <Button id="btn-submit-wallet" type="submit" size="sm" isLoading={isSubmitting}>
+              {isSubmitting ? t.common.saving : t.common.save}
+            </Button>
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
 
       {/* Transfer Modal */}
       <TransferModal
@@ -552,75 +526,29 @@ export default function WalletManager({
       />
 
       {/* Delete Wallet Confirmation Modal */}
-      {deletingId && (
-        <div
-          id="modal-delete-wallet"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-        >
-          <div className="relative w-full max-w-sm bg-card border border-transparent dark:border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150 text-center">
-            <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="text-base font-bold text-ink">{t.wallets.deleteConfirm}</h4>
-            </div>
-            <div className="flex gap-2 justify-center pt-2">
-              <button
-                id="btn-cancel-delete-wallet"
-                onClick={() => setDeletingId(null)}
-                className="px-4 py-2 rounded-lg border border-line text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                id="btn-confirm-delete-wallet"
-                onClick={handleDeleteConfirm}
-                disabled={isSubmitting}
-                className="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? t.common.saving : t.common.delete}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        id="modal-delete-wallet"
+        isOpen={Boolean(deletingId)}
+        onClose={() => setDeletingId(null)}
+        onConfirm={handleDeleteConfirm}
+        title={t.wallets.deleteConfirm}
+        confirmLabel={isSubmitting ? t.common.saving : t.common.delete}
+        cancelLabel={t.common.cancel}
+        isLoading={isSubmitting}
+      />
 
       {/* Delete Transfer Confirmation Modal */}
-      {deletingTransferId && (
-        <div
-          id="modal-delete-transfer"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-        >
-          <div className="relative w-full max-w-sm bg-card border border-transparent dark:border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150 text-center">
-            <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="text-base font-bold text-ink">ငွေလွှဲမှတ်တမ်း ဖျက်မည်လား?</h4>
-              <p className="text-xs text-muted mt-1">
-                ဤငွေလွှဲမှတ်တမ်းကို ဖျက်ပစ်ပါမည်။
-              </p>
-            </div>
-            <div className="flex gap-2 justify-center pt-2">
-              <button
-                id="btn-cancel-delete-transfer"
-                onClick={() => setDeletingTransferId(null)}
-                className="px-4 py-2 rounded-lg border border-line text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                မလုပ်တော့ပါ
-              </button>
-              <button
-                id="btn-confirm-delete-transfer"
-                onClick={handleDeleteTransferConfirm}
-                disabled={isSubmitting}
-                className="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? 'ဖျက်နေသည်...' : 'ဖျက်မည်'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        id="modal-delete-transfer"
+        isOpen={Boolean(deletingTransferId)}
+        onClose={() => setDeletingTransferId(null)}
+        onConfirm={handleDeleteTransferConfirm}
+        title="ငွေလွှဲမှတ်တမ်း ဖျက်မည်လား?"
+        description="ဤငွေလွှဲမှတ်တမ်းကို ဖျက်ပစ်ပါမည်။"
+        confirmLabel={isSubmitting ? 'ဖျက်နေသည်...' : 'ဖျက်မည်'}
+        cancelLabel="မလုပ်တော့ပါ"
+        isLoading={isSubmitting}
+      />
     </div>
   );
 }

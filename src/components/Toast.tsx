@@ -55,7 +55,7 @@ export function ToastContainer({ toasts, onClose }: ToastContainerProps) {
               type="button"
               aria-label="Close notification"
               onClick={() => onClose(toast.id)}
-              className="flex-shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 cursor-pointer"
+              className="flex-shrink-0 text-subtle hover:text-ink rounded-lg p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
