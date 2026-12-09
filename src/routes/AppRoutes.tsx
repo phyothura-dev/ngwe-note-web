@@ -130,6 +130,7 @@ interface AppRoutesProps {
   ) => Promise<void>;
   onDeleteRecurring: (id: string) => Promise<void>;
   onRecordRecurringNow: (item: RecurringTransaction) => Promise<void>;
+  onRecordAllDueRecurring: (items: RecurringTransaction[]) => Promise<void>;
   onAddSavingsGoal: (
     data: Omit<SavingsGoal, "id" | "createdAt">,
   ) => Promise<void>;
@@ -138,7 +139,11 @@ interface AppRoutesProps {
     data: Partial<Omit<SavingsGoal, "id" | "createdAt">>,
   ) => Promise<void>;
   onDeleteSavingsGoal: (id: string) => Promise<void>;
-  onAddSavingsContribution: (id: string, addAmount: number) => Promise<void>;
+  onAddSavingsContribution: (
+    id: string,
+    addAmount: number,
+    options?: { deductFromWallet?: boolean; walletId?: string },
+  ) => Promise<void>;
   onOpenQuickAdd?: (type: "income" | "expense") => void;
 }
 
@@ -176,6 +181,7 @@ export default function AppRoutes(props: AppRoutesProps) {
           onAddExpense={props.onAddExpense}
           onAddTransfer={props.onAddTransfer}
           onRecordRecurringNow={props.onRecordRecurringNow}
+          onRecordAllDueRecurring={props.onRecordAllDueRecurring}
           onOpenQuickAdd={props.onOpenQuickAdd}
           onShowToast={onShowToast}
         />
@@ -241,6 +247,7 @@ export default function AppRoutes(props: AppRoutesProps) {
           onEditRecurring={props.onEditRecurring}
           onDeleteRecurring={props.onDeleteRecurring}
           onRecordRecurringNow={props.onRecordRecurringNow}
+          onRecordAllDueRecurring={props.onRecordAllDueRecurring}
           onShowToast={onShowToast}
         />
       )}
@@ -248,6 +255,7 @@ export default function AppRoutes(props: AppRoutesProps) {
       {currentRoute === "goals" && (
         <SavingsGoalManager
           goals={props.savingsGoals}
+          wallets={props.wallets}
           onAddGoal={props.onAddSavingsGoal}
           onEditGoal={props.onEditSavingsGoal}
           onDeleteGoal={props.onDeleteSavingsGoal}

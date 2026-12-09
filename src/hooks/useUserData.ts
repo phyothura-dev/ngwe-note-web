@@ -955,6 +955,18 @@ export function useUserData(user: User | null) {
     [user]
   );
 
+  const computeNextDueDate = (currentDueDate: string | undefined, frequency: RecurringFrequency, fallbackDate: string): string => {
+    const base = new Date((currentDueDate || fallbackDate) + 'T00:00:00');
+    if (frequency === 'weekly') {
+      base.setDate(base.getDate() + 7);
+    } else if (frequency === 'yearly') {
+      base.setFullYear(base.getFullYear() + 1);
+    } else {
+      base.setMonth(base.getMonth() + 1);
+    }
+    return base.toISOString().split('T')[0];
+  };
+
   const handleRecordRecurringNow = useCallback(
     async (item: RecurringTransaction) => {
       if (!user) return;
@@ -967,32 +979,46 @@ export function useUserData(user: User | null) {
         date: today,
         ...(item.walletId ? { walletId: item.walletId } : {}),
         ...(trimmedNote ? { note: trimmedNote } : {}),
+        createdAt: new Date().toISOString(),
       };
-      if (item.type === 'income') {
-        await addDoc(collection(db, 'users', user.uid, 'incomes'), {
-          ...txPayload,
-          createdAt: new Date().toISOString(),
+      const colName = item.type === 'income' ? 'incomes' : 'expenses';
+      const batch = writeBatch(db);
+      const txRef = doc(collection(db, 'users', user.uid, colName));
+      batch.set(txRef, txPayload);
+      batch.update(doc(db, 'users', user.uid, 'recurring', item.id), {
+        nextDueDate: computeNextDueDate(item.nextDueDate, item.frequency, today),
+      });
+      await batch.commit();
+    },
+    [user]
+  );
+
+  const handleRecordAllDueRecurring = useCallback(
+    async (items: RecurringTransaction[]) => {
+      if (!user || items.length === 0) return;
+      const today = new Date().toISOString().split('T')[0];
+      const nowIso = new Date().toISOString();
+      const batch = writeBatch(db);
+
+      for (const item of items) {
+        const trimmedNote = item.note?.trim();
+        const colName = item.type === 'income' ? 'incomes' : 'expenses';
+        const txRef = doc(collection(db, 'users', user.uid, colName));
+        batch.set(txRef, {
+          title: item.title,
+          amount: item.amount,
+          category: item.category,
+          date: today,
+          ...(item.walletId ? { walletId: item.walletId } : {}),
+          ...(trimmedNote ? { note: trimmedNote } : {}),
+          createdAt: nowIso,
         });
-      } else {
-        await addDoc(collection(db, 'users', user.uid, 'expenses'), {
-          ...txPayload,
-          createdAt: new Date().toISOString(),
+        batch.update(doc(db, 'users', user.uid, 'recurring', item.id), {
+          nextDueDate: computeNextDueDate(item.nextDueDate, item.frequency, today),
         });
       }
 
-      // Advance nextDueDate based on frequency
-      const base = new Date((item.nextDueDate || today) + 'T00:00:00');
-      if (item.frequency === 'weekly') {
-        base.setDate(base.getDate() + 7);
-      } else if (item.frequency === 'yearly') {
-        base.setFullYear(base.getFullYear() + 1);
-      } else {
-        base.setMonth(base.getMonth() + 1);
-      }
-      const nextDate = base.toISOString().split('T')[0];
-      await updateDoc(doc(db, 'users', user.uid, 'recurring', item.id), {
-        nextDueDate: nextDate,
-      });
+      await batch.commit();
     },
     [user]
   );
@@ -1053,16 +1079,41 @@ export function useUserData(user: User | null) {
   );
 
   const handleAddSavingsContribution = useCallback(
-    async (id: string, addAmount: number) => {
+    async (
+      id: string,
+      addAmount: number,
+      options?: { deductFromWallet?: boolean; walletId?: string }
+    ) => {
       if (!user) return;
       const goal = savingsGoals.find((g) => g.id === id);
       if (!goal) return;
       const path = `users/${user.uid}/savingsGoals/${id}`;
       try {
         const nextAmount = Math.max(0, goal.currentAmount + addAmount);
-        await updateDoc(doc(db, 'users', user.uid, 'savingsGoals', id), {
-          currentAmount: nextAmount,
-        });
+        const effectiveWalletId = options?.walletId || goal.walletId;
+
+        if (options?.deductFromWallet && effectiveWalletId) {
+          const today = new Date().toISOString().split('T')[0];
+          const nowIso = new Date().toISOString();
+          const batch = writeBatch(db);
+          batch.update(doc(db, 'users', user.uid, 'savingsGoals', id), {
+            currentAmount: nextAmount,
+          });
+          batch.set(doc(collection(db, 'users', user.uid, 'expenses')), {
+            title: goal.title,
+            amount: addAmount,
+            category: 'ငွေစုခြင်း',
+            date: today,
+            walletId: effectiveWalletId,
+            note: 'Savings Goal contribution',
+            createdAt: nowIso,
+          });
+          await batch.commit();
+        } else {
+          await updateDoc(doc(db, 'users', user.uid, 'savingsGoals', id), {
+            currentAmount: nextAmount,
+          });
+        }
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, path);
         throw err;
@@ -1115,6 +1166,7 @@ export function useUserData(user: User | null) {
     handleEditRecurring,
     handleDeleteRecurring,
     handleRecordRecurringNow,
+    handleRecordAllDueRecurring,
     handleAddSavingsGoal,
     handleEditSavingsGoal,
     handleDeleteSavingsGoal,

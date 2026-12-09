@@ -407,6 +407,10 @@ export interface Translations {
     editSuccess: string;
     deleteSuccess: string;
     recordedSuccess: string;
+    dueBannerTitle: string;
+    dueBannerDesc: string;
+    recordAllDue: string;
+    recordAllSuccess: string;
   };
   goals: {
     title: string;
@@ -425,6 +429,9 @@ export interface Translations {
     completed: string;
     remainingToSave: string;
     daysLeft: string;
+    linkedWallet: string;
+    noWallet: string;
+    deductFromWallet: string;
     noGoals: string;
     noGoalsDesc: string;
     deleteConfirm: string;
@@ -857,6 +864,10 @@ export const translations: Record<Language, Translations> = {
       editSuccess: 'ပုံမှန်စာရင်း ပြင်ဆင်ပြီးပါပြီ။',
       deleteSuccess: 'ပုံမှန်စာရင်း ဖျက်ပြီးပါပြီ။',
       recordedSuccess: 'မှတ်တမ်းသွင်းပြီး နောက်တစ်ကြိမ်ရက်စွဲကို အလိုအလျောက် တိုးမြှင့်ပြီးပါပြီ။',
+      dueBannerTitle: 'ရက်စေ့နေသော ပုံမှန်စာရင်း {count} ခု ရှိပါသည်',
+      dueBannerDesc: 'တစ်ချက်တည်းဖြင့် စာရင်းသွင်းပြီး နောက်တစ်ကြိမ်ရက်စွဲများကို အလိုအလျောက် တိုးမြှင့်နိုင်ပါသည်။',
+      recordAllDue: 'အားလုံး မှတ်တမ်းသွင်းမည်',
+      recordAllSuccess: 'ပုံမှန်စာရင်း {count} ခုကို မှတ်တမ်းသွင်းပြီးပါပြီ။',
     },
     goals: {
       title: 'ငွေစုရည်မှန်းချက်များ',
@@ -875,6 +886,9 @@ export const translations: Record<Language, Translations> = {
       completed: 'ပြည့်မီပြီး',
       remainingToSave: 'ထပ်စုရန်ကျန်',
       daysLeft: 'ရက်ကျန်',
+      linkedWallet: 'ချိတ်ဆက်ထားသော Wallet',
+      noWallet: 'Wallet မချိတ်ဆက်ပါ',
+      deductFromWallet: 'ရွေးထားသော Wallet မှ ငွေနုတ်ယူမည်',
       noGoals: 'ငွေစုရည်မှန်းချက် မရှိသေးပါ',
       noGoalsDesc: 'သင့်အနာဂတ် ရည်မှန်းချက်များအတွက် ငွေစုပန်းတိုင်များ သတ်မှတ်ပါ။',
       deleteConfirm: 'ဤငွေစုရည်မှန်းချက်ကို ဖျက်ရန် သေချာပါသလား?',
@@ -1305,6 +1319,10 @@ export const translations: Record<Language, Translations> = {
       editSuccess: 'Recurring item updated successfully.',
       deleteSuccess: 'Recurring item deleted.',
       recordedSuccess: 'Recorded transaction and advanced next due date.',
+      dueBannerTitle: '{count} recurring item(s) due',
+      dueBannerDesc: 'Record all due items in one click and advance their next due dates automatically.',
+      recordAllDue: 'Record All Due',
+      recordAllSuccess: 'Recorded {count} due recurring item(s).',
     },
     goals: {
       title: 'Savings Goals',
@@ -1323,6 +1341,9 @@ export const translations: Record<Language, Translations> = {
       completed: 'Completed',
       remainingToSave: 'Remaining',
       daysLeft: 'days left',
+      linkedWallet: 'Linked Wallet',
+      noWallet: 'No linked wallet',
+      deductFromWallet: 'Deduct contribution from linked wallet',
       noGoals: 'No savings goals yet',
       noGoalsDesc: 'Create savings targets and track your progress over time.',
       deleteConfirm: 'Are you sure you want to delete this savings goal?',

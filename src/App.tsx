@@ -173,6 +173,7 @@ export default function App() {
     handleEditRecurring,
     handleDeleteRecurring,
     handleRecordRecurringNow,
+    handleRecordAllDueRecurring,
     handleAddSavingsGoal,
     handleEditSavingsGoal,
     handleDeleteSavingsGoal,
@@ -391,6 +392,7 @@ export default function App() {
               onEditRecurring={handleEditRecurring}
               onDeleteRecurring={handleDeleteRecurring}
               onRecordRecurringNow={handleRecordRecurringNow}
+              onRecordAllDueRecurring={handleRecordAllDueRecurring}
               onAddSavingsGoal={handleAddSavingsGoal}
               onEditSavingsGoal={handleEditSavingsGoal}
               onDeleteSavingsGoal={handleDeleteSavingsGoal}

@@ -16,7 +16,9 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Eye,
-  EyeOff
+  EyeOff,
+  Repeat,
+  CheckCheck
 } from 'lucide-react';
 import {
   BarChart,
@@ -32,7 +34,7 @@ import {
 } from 'recharts';
 import { Income, Expense, UserProfile, Transaction, Wallet, Transfer, Loan, Budget, RecurringTransaction, SavingsGoal, getWalletLabel } from '../types';
 import { getWalletIcon } from './WalletManager';
-import { calculateWalletBalances } from '../utils/finance';
+import { calculateWalletBalances, getLocalDateString } from '../utils/finance';
 import TransferModal from './TransferModal';
 import DashboardPlanningWidgets from './DashboardPlanningWidgets';
 import type { ResolvedTheme } from '../hooks/useTheme';
@@ -56,6 +58,7 @@ interface DashboardProps {
   onAddExpense?: (data: Omit<Expense, 'id' | 'createdAt'>) => Promise<void>;
   onAddTransfer?: (data: Omit<Transfer, 'id' | 'createdAt'>) => Promise<void>;
   onRecordRecurringNow?: (item: RecurringTransaction) => Promise<void>;
+  onRecordAllDueRecurring?: (items: RecurringTransaction[]) => Promise<void>;
   onOpenQuickAdd?: (initialType: 'income' | 'expense') => void;
   onShowToast?: (message: string, type: 'success' | 'error' | 'info') => void;
 }
@@ -76,6 +79,7 @@ export default function Dashboard({
   onAddExpense: _onAddExpense,
   onAddTransfer,
   onRecordRecurringNow,
+  onRecordAllDueRecurring,
   onOpenQuickAdd,
   onShowToast
 }: DashboardProps) {
@@ -95,6 +99,26 @@ export default function Dashboard({
   // quick transfer modal state
   const [isOpenTransferModal, setIsOpenTransferModal] = useState(false);
   const [selectedFromWalletId, setSelectedFromWalletId] = useState<string | undefined>(undefined);
+  const [isRecordingAllDue, setIsRecordingAllDue] = useState(false);
+
+  const dueRecurringItems = useMemo(() => {
+    const today = getLocalDateString();
+    return recurring.filter((item) => item.isActive && item.nextDueDate && item.nextDueDate <= today);
+  }, [recurring]);
+
+  const handleRecordAllDue = async () => {
+    if (!onRecordAllDueRecurring || dueRecurringItems.length === 0) return;
+    setIsRecordingAllDue(true);
+    try {
+      const count = dueRecurringItems.length;
+      await onRecordAllDueRecurring(dueRecurringItems);
+      onShowToast?.(t.recurring.recordAllSuccess.replace('{count}', String(count)), 'success');
+    } catch {
+      onShowToast?.(t.records.actionError, 'error');
+    } finally {
+      setIsRecordingAllDue(false);
+    }
+  };
 
   // date range filter
   const dateRange = useMemo(() => {
@@ -264,6 +288,47 @@ export default function Dashboard({
 
   return (
     <div className="space-y-5 sm:space-y-6">
+      {/* Due Recurring Banner */}
+      {dueRecurringItems.length > 0 && onRecordAllDueRecurring && (
+        <div
+          id="banner-due-recurring"
+          className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center flex-shrink-0">
+              <Repeat className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-ink">
+                {t.recurring.dueBannerTitle.replace('{count}', String(dueRecurringItems.length))}
+              </p>
+              <p className="text-xs text-muted mt-0.5">
+                {t.recurring.dueBannerDesc}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => onChangeTab('recurring')}
+              className="px-3 py-2 rounded-lg border border-line bg-card text-xs font-semibold text-ink hover:bg-muted-surface transition-colors cursor-pointer"
+            >
+              {t.common.viewAll}
+            </button>
+            <button
+              id="btn-dashboard-record-all-due"
+              type="button"
+              disabled={isRecordingAllDue}
+              onClick={handleRecordAllDue}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 shadow-2xs"
+            >
+              <CheckCheck className="w-3.5 h-3.5" />
+              <span>{isRecordingAllDue ? t.common.saving : t.recurring.recordAllDue}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 1. Time-Frame Filter Toolbar (Warm Editorial) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1 bg-muted-surface p-1 rounded-lg border border-line">

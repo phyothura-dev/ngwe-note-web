@@ -14,7 +14,7 @@ import {
   PageHeader,
   EmptyState,
 } from './ui';
-import { Plus, Pencil, Trash2, Repeat, Play, Pause, CheckCircle2, CalendarClock } from 'lucide-react';
+import { Plus, Pencil, Trash2, Repeat, Play, Pause, CheckCircle2, CalendarClock, CheckCheck } from 'lucide-react';
 
 interface RecurringManagerProps {
   recurring: RecurringTransaction[];
@@ -24,6 +24,7 @@ interface RecurringManagerProps {
   onEditRecurring: (id: string, data: Partial<Omit<RecurringTransaction, 'id' | 'createdAt'>>) => Promise<void>;
   onDeleteRecurring: (id: string) => Promise<void>;
   onRecordRecurringNow: (item: RecurringTransaction) => Promise<void>;
+  onRecordAllDueRecurring?: (items: RecurringTransaction[]) => Promise<void>;
   onShowToast: (msg: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
 }
 
@@ -35,6 +36,7 @@ export default function RecurringManager({
   onEditRecurring,
   onDeleteRecurring,
   onRecordRecurringNow,
+  onRecordAllDueRecurring,
   onShowToast,
 }: RecurringManagerProps) {
   const { t } = useLanguage();
@@ -52,6 +54,7 @@ export default function RecurringManager({
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [recordingId, setRecordingId] = useState<string | null>(null);
+  const [isRecordingAll, setIsRecordingAll] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -85,6 +88,25 @@ export default function RecurringManager({
 
     return { monthlyBills, monthlyIncome, activeCount };
   }, [recurring]);
+
+  const dueItems = useMemo(() => {
+    const today = new Date().toISOString().split('T')[0];
+    return recurring.filter((item) => item.isActive && item.nextDueDate && item.nextDueDate <= today);
+  }, [recurring]);
+
+  const handleRecordAllDue = async () => {
+    if (!onRecordAllDueRecurring || dueItems.length === 0) return;
+    setIsRecordingAll(true);
+    try {
+      const count = dueItems.length;
+      await onRecordAllDueRecurring(dueItems);
+      onShowToast(t.recurring.recordAllSuccess.replace('{count}', String(count)), 'success');
+    } catch {
+      onShowToast(t.records.actionError, 'error');
+    } finally {
+      setIsRecordingAll(false);
+    }
+  };
 
   const getDueStatus = (dateStr: string) => {
     const today = new Date().toISOString().split('T')[0];
@@ -242,6 +264,36 @@ export default function RecurringManager({
         />
         <StatCard label={t.recurring.activeCount} value={summary.activeCount} />
       </div>
+
+      {/* Due Items Batch Banner */}
+      {dueItems.length > 0 && onRecordAllDueRecurring && (
+        <div
+          id="recurring-due-banner"
+          className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center flex-shrink-0">
+              <Repeat className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-ink">
+                {t.recurring.dueBannerTitle.replace('{count}', String(dueItems.length))}
+              </p>
+              <p className="text-xs text-muted mt-0.5">{t.recurring.dueBannerDesc}</p>
+            </div>
+          </div>
+          <Button
+            id="btn-recurring-record-all-due"
+            size="sm"
+            isLoading={isRecordingAll}
+            onClick={handleRecordAllDue}
+            leftIcon={<CheckCheck className="w-4 h-4" />}
+            className="flex-shrink-0"
+          >
+            {isRecordingAll ? t.common.saving : t.recurring.recordAllDue}
+          </Button>
+        </div>
+      )}
 
       {/* List */}
       {sortedItems.length === 0 ? (

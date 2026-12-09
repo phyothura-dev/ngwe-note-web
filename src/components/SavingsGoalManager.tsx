@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react';
-import { SavingsGoal } from '../types';
+import { SavingsGoal, Wallet, getWalletLabel } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import {
   Button,
   Input,
+  Select,
+  Toggle,
   Modal,
   ConfirmDialog,
   Card,
@@ -13,19 +15,25 @@ import {
   PageHeader,
   EmptyState,
 } from './ui';
-import { Plus, Pencil, Trash2, Target, PiggyBank, CheckCircle2, Calendar } from 'lucide-react';
+import { Plus, Pencil, Trash2, Target, PiggyBank, CheckCircle2, Calendar, WalletCards } from 'lucide-react';
 
 interface SavingsGoalManagerProps {
   goals: SavingsGoal[];
+  wallets?: Wallet[];
   onAddGoal: (data: Omit<SavingsGoal, 'id' | 'createdAt'>) => Promise<void>;
   onEditGoal: (id: string, data: Partial<Omit<SavingsGoal, 'id' | 'createdAt'>>) => Promise<void>;
   onDeleteGoal: (id: string) => Promise<void>;
-  onAddContribution: (id: string, addAmount: number) => Promise<void>;
+  onAddContribution: (
+    id: string,
+    addAmount: number,
+    options?: { deductFromWallet?: boolean; walletId?: string }
+  ) => Promise<void>;
   onShowToast: (msg: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
 }
 
 export default function SavingsGoalManager({
   goals,
+  wallets = [],
   onAddGoal,
   onEditGoal,
   onDeleteGoal,
@@ -41,11 +49,14 @@ export default function SavingsGoalManager({
   const [targetAmount, setTargetAmount] = useState('');
   const [currentAmount, setCurrentAmount] = useState('0');
   const [targetDate, setTargetDate] = useState('');
+  const [walletId, setWalletId] = useState('');
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [contributingGoal, setContributingGoal] = useState<SavingsGoal | null>(null);
   const [contributionAmount, setContributionAmount] = useState('');
+  const [deductFromWallet, setDeductFromWallet] = useState(false);
+  const [contributionWalletId, setContributionWalletId] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -62,6 +73,7 @@ export default function SavingsGoalManager({
     setTargetAmount('');
     setCurrentAmount('0');
     setTargetDate('');
+    setWalletId('');
     setNote('');
     setIsModalOpen(true);
   };
@@ -72,8 +84,15 @@ export default function SavingsGoalManager({
     setTargetAmount(String(goal.targetAmount));
     setCurrentAmount(String(goal.currentAmount));
     setTargetDate(goal.targetDate || '');
+    setWalletId(goal.walletId || '');
     setNote(goal.note || '');
     setIsModalOpen(true);
+  };
+
+  const getWalletName = (id?: string) => {
+    if (!id) return null;
+    const found = wallets.find((w) => w.id === id);
+    return found ? getWalletLabel(found.type, found.name) : null;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,6 +112,7 @@ export default function SavingsGoalManager({
           targetAmount: targetNum,
           currentAmount: currentNum,
           targetDate: targetDate.trim(),
+          walletId: walletId.trim(),
           note: note.trim(),
         });
         onShowToast(t.goals.editSuccess, 'success');
@@ -102,6 +122,7 @@ export default function SavingsGoalManager({
           targetAmount: targetNum,
           currentAmount: currentNum,
           targetDate: targetDate.trim() || undefined,
+          walletId: walletId.trim() || undefined,
           note: note.trim() || undefined,
         });
         onShowToast(t.goals.addSuccess, 'success');
@@ -125,7 +146,10 @@ export default function SavingsGoalManager({
 
     setIsSubmitting(true);
     try {
-      await onAddContribution(contributingGoal.id, addNum);
+      await onAddContribution(contributingGoal.id, addNum, {
+        deductFromWallet,
+        walletId: contributionWalletId || contributingGoal.walletId,
+      });
       onShowToast(t.goals.contributionSuccess, 'success');
       setContributingGoal(null);
       setContributionAmount('');
@@ -209,6 +233,12 @@ export default function SavingsGoalManager({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-sm font-bold text-ink truncate">{goal.title}</h3>
+                      {getWalletName(goal.walletId) && (
+                        <Badge variant="brand" shape="tag" bordered>
+                          <WalletCards className="w-3 h-3" />
+                          {getWalletName(goal.walletId)}
+                        </Badge>
+                      )}
                       {isCompleted && (
                         <Badge variant="success" shape="pill" bordered>
                           <CheckCircle2 className="w-3 h-3" />
@@ -274,6 +304,9 @@ export default function SavingsGoalManager({
                       onClick={() => {
                         setContributingGoal(goal);
                         setContributionAmount('');
+                        const defaultWId = goal.walletId || wallets[0]?.id || '';
+                        setContributionWalletId(defaultWId);
+                        setDeductFromWallet(Boolean(goal.walletId));
                       }}
                       leftIcon={<PiggyBank className="w-4 h-4" />}
                       className="w-full"
@@ -340,6 +373,22 @@ export default function SavingsGoalManager({
             onChange={(e) => setTargetDate(e.target.value)}
           />
 
+          {wallets.length > 0 && (
+            <Select
+              id="goal-wallet"
+              label={t.goals.linkedWallet}
+              value={walletId}
+              onChange={setWalletId}
+              options={[
+                { value: '', label: t.goals.noWallet },
+                ...wallets.map((w) => ({
+                  value: w.id,
+                  label: getWalletLabel(w.type, w.name),
+                })),
+              ]}
+            />
+          )}
+
           <div className="flex justify-end gap-2.5 pt-3 border-t border-line/70">
             <Button variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
               {t.common.cancel}
@@ -376,6 +425,29 @@ export default function SavingsGoalManager({
             onChange={(e) => setContributionAmount(e.target.value)}
             placeholder="0"
           />
+          {wallets.length > 0 && (
+            <div className="space-y-3 pt-1">
+              <Toggle
+                id="toggle-goal-deduct-wallet"
+                size="sm"
+                checked={deductFromWallet}
+                onChange={setDeductFromWallet}
+                label={t.goals.deductFromWallet}
+              />
+              {deductFromWallet && (
+                <Select
+                  id="goal-contribution-wallet"
+                  label={t.common.wallet}
+                  value={contributionWalletId}
+                  onChange={setContributionWalletId}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: getWalletLabel(w.type, w.name),
+                  }))}
+                />
+              )}
+            </div>
+          )}
           <div className="flex justify-end gap-2.5 pt-2">
             <Button variant="outline" size="sm" onClick={() => setContributingGoal(null)}>
               {t.common.cancel}
