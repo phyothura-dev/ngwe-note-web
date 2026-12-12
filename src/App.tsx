@@ -217,7 +217,7 @@ export default function App() {
     if (unauthView === 'landing') {
       return (
         <>
-          <title>Ngwe Note — Personal Finance Hub</title>
+          <title>Ngwe Note — Personal Finance Tracker</title>
           <LandingPage
             onGetStarted={() => setUnauthView('signup')}
             onSignIn={() => setUnauthView('signin')}

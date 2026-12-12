@@ -51,9 +51,6 @@ export default function Sidebar({
             <span className="font-serif-display text-[18px] font-semibold text-ink tracking-tight leading-tight truncate">
               Ngwe Note
             </span>
-            <span className="text-[10px] font-semibold text-brand-text tracking-[0.14em] uppercase">
-              {t.nav.financeHub}
-            </span>
           </div>
         </div>
 

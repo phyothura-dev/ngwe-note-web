@@ -581,7 +581,7 @@ export const translations: Record<Language, Translations> = {
       previewExpenseLabel: 'ယခုလ ထွက်ငွေ',
       previewBudgetLabel: 'လစဉ်ဘတ်ဂျက်',
       previewGoalLabel: 'ငွေစုရည်မှန်းချက်',
-      footerNote: 'Ngwe Note — Personal Finance Hub',
+      footerNote: 'Ngwe Note — Personal Finance Tracker',
     },
     profile: {
       tabProfile: 'ကိုယ်ရေးအချက်အလက်',
@@ -1008,7 +1008,7 @@ export const translations: Record<Language, Translations> = {
       googleError: 'Google sign-in failed',
     },
     landing: {
-      badge: 'Personal Finance Hub',
+      badge: 'Personal Finance Tracker',
       heroTitle: 'Track daily cashflow',
       heroHighlight: 'with warm editorial clarity',
       heroSubtitle: 'Manage your wallets, monthly budgets, loans, recurring bills, and savings goals in one bilingual workspace built for everyday life.',
@@ -1036,7 +1036,7 @@ export const translations: Record<Language, Translations> = {
       previewExpenseLabel: 'This Month Expenses',
       previewBudgetLabel: 'Monthly Budget',
       previewGoalLabel: 'Emergency Fund',
-      footerNote: 'Ngwe Note — Personal Finance Hub',
+      footerNote: 'Ngwe Note — Personal Finance Tracker',
     },
     profile: {
       tabProfile: 'Profile',

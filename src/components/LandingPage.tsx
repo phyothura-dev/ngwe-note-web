@@ -75,33 +75,28 @@ export default function LandingPage({
     <div className="min-h-screen bg-paper text-ink transition-colors duration-200">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/logo.png"
               alt="Ngwe Note"
-              className="h-9 w-9 rounded-xl border border-line object-contain bg-white flex-shrink-0"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl border border-line object-contain bg-white flex-shrink-0"
             />
-            <div className="min-w-0 leading-tight">
-              <span className="block font-serif-display text-lg font-semibold text-ink tracking-tight truncate">
-                Ngwe Note
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-subtle">
-                {t.nav.financeHub}
-              </span>
-            </div>
+            <span className="font-serif-display text-base sm:text-lg font-semibold text-ink tracking-tight truncate">
+              Ngwe Note
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             <button
               id="btn-landing-lang-toggle"
               type="button"
               onClick={toggleLanguage}
               title={t.header.switchLanguage}
               aria-label={`${language === 'mm' ? 'MM' : 'EN'} — ${t.header.switchLanguage}`}
-              className="flex h-9 items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 text-xs font-semibold text-ink hover:bg-muted-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 transition-colors cursor-pointer"
+              className="flex h-9 items-center gap-1 sm:gap-1.5 rounded-xl border border-line bg-card px-2 sm:px-2.5 text-xs font-semibold text-ink hover:bg-muted-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 transition-colors cursor-pointer"
             >
-              <Languages className="h-3.5 w-3.5 text-brand-text" />
+              <Languages className="h-3.5 w-3.5 text-brand-text flex-shrink-0" />
               <span>{language === 'mm' ? 'MM' : 'EN'}</span>
             </button>
 
@@ -131,6 +126,7 @@ export default function LandingPage({
               id="btn-landing-nav-signup"
               size="sm"
               onClick={onGetStarted}
+              className="whitespace-nowrap px-2.5 sm:px-3"
             >
               {t.landing.getStarted}
             </Button>
@@ -139,16 +135,16 @@ export default function LandingPage({
       </header>
 
       {/* Hero Section */}
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-16 space-y-16 sm:space-y-24">
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-6 sm:pt-14 pb-12 sm:pb-16 space-y-12 sm:space-y-20">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
           {/* Left Copy */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-4 sm:space-y-6">
             <Badge variant="brand" shape="pill" size="md" bordered>
               <Sparkles className="w-3.5 h-3.5" />
               {t.landing.badge}
             </Badge>
 
-            <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[44px] font-semibold text-ink leading-[1.2] tracking-tight">
+            <h1 className="font-serif-display text-2xl sm:text-4xl lg:text-[44px] font-semibold text-ink leading-[1.35] sm:leading-[1.25] tracking-tight">
               {t.landing.heroTitle}{' '}
               <span className="text-brand-text">{t.landing.heroHighlight}</span>
             </h1>
@@ -157,12 +153,13 @@ export default function LandingPage({
               {t.landing.heroSubtitle}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
               <Button
                 id="btn-landing-hero-get-started"
                 size="lg"
                 onClick={onGetStarted}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="w-full sm:w-auto"
               >
                 {t.landing.getStarted}
               </Button>
@@ -171,6 +168,7 @@ export default function LandingPage({
                 variant="outline"
                 size="lg"
                 onClick={onSignIn}
+                className="w-full sm:w-auto"
               >
                 {t.landing.signIn}
               </Button>
@@ -179,40 +177,40 @@ export default function LandingPage({
 
           {/* Right Editorial Product Preview */}
           <div className="lg:col-span-6">
-            <Card padding="lg" className="bg-gradient-to-br from-brand-soft/40 via-card to-card space-y-5">
+            <Card padding="none" className="p-4 sm:p-6 bg-gradient-to-br from-brand-soft/40 via-card to-card space-y-4 sm:space-y-5">
               {/* Preview Top Balance */}
-              <div className="flex items-start justify-between gap-3">
-                <div>
+              <div className="flex items-start justify-between gap-2 sm:gap-3">
+                <div className="min-w-0">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
                     {t.landing.previewBalanceLabel}
                   </span>
-                  <p className="mt-1.5 font-serif-display text-2xl sm:text-3xl font-semibold text-ink tabular-nums">
+                  <p className="mt-1.5 font-serif-display text-xl sm:text-3xl font-semibold text-ink tabular-nums break-words">
                     Ks 2,485,000.00
                   </p>
                 </div>
-                <Badge variant="brand" shape="pill" bordered>
+                <Badge variant="brand" shape="pill" bordered className="flex-shrink-0 whitespace-nowrap">
                   MMK · USD
                 </Badge>
               </div>
 
               {/* Preview Income / Expense Pair */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-line bg-card p-3.5">
-                  <div className="flex items-center justify-between text-xs text-muted">
-                    <span>{t.landing.previewIncomeLabel}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-success-text" />
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <div className="rounded-xl border border-line bg-card p-3 sm:p-3.5 min-w-0">
+                  <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-muted">
+                    <span className="truncate">{t.landing.previewIncomeLabel}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-success-text flex-shrink-0" />
                   </div>
-                  <p className="mt-1.5 text-base sm:text-lg font-bold text-success-text tabular-nums">
+                  <p className="mt-1.5 text-sm sm:text-lg font-bold text-success-text tabular-nums truncate">
                     +Ks 1,350,000
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-line bg-card p-3.5">
-                  <div className="flex items-center justify-between text-xs text-muted">
-                    <span>{t.landing.previewExpenseLabel}</span>
-                    <ArrowDownRight className="w-3.5 h-3.5 text-danger-text" />
+                <div className="rounded-xl border border-line bg-card p-3 sm:p-3.5 min-w-0">
+                  <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-muted">
+                    <span className="truncate">{t.landing.previewExpenseLabel}</span>
+                    <ArrowDownRight className="w-3.5 h-3.5 text-danger-text flex-shrink-0" />
                   </div>
-                  <p className="mt-1.5 text-base sm:text-lg font-bold text-danger-text tabular-nums">
+                  <p className="mt-1.5 text-sm sm:text-lg font-bold text-danger-text tabular-nums truncate">
                     -Ks 425,000
                   </p>
                 </div>
@@ -273,19 +271,20 @@ export default function LandingPage({
 
         {/* Bottom CTA */}
         <section>
-          <Card padding="lg" className="bg-gradient-to-r from-brand-soft/70 via-card to-brand-soft/40 text-center space-y-4">
+          <Card padding="none" className="p-5 sm:p-8 bg-gradient-to-r from-brand-soft/70 via-card to-brand-soft/40 text-center space-y-4">
             <h2 className="font-serif-display text-xl sm:text-2xl font-semibold text-ink">
               {t.landing.ctaTitle}
             </h2>
             <p className="text-xs sm:text-sm text-muted max-w-lg mx-auto leading-relaxed">
               {t.landing.ctaSubtitle}
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 pt-1">
               <Button
                 id="btn-landing-bottom-get-started"
                 size="lg"
                 onClick={onGetStarted}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="w-full sm:w-auto"
               >
                 {t.landing.getStarted}
               </Button>
@@ -294,6 +293,7 @@ export default function LandingPage({
                 variant="outline"
                 size="lg"
                 onClick={onSignIn}
+                className="w-full sm:w-auto"
               >
                 {t.landing.signIn}
               </Button>
@@ -303,7 +303,7 @@ export default function LandingPage({
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-line py-6 text-center text-xs text-subtle">
+      <footer className="border-t border-line py-6 px-4 text-center text-xs text-subtle">
         {t.landing.footerNote}
       </footer>
     </div>
